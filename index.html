@@ -1,0 +1,1916 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sannidhya: a voice companion for India's elders</title>
+<style>
+:root{--bg:#F4EFE6;--ink:#1F2328;--muted:#5D646C;--line:#E2DBCF;--green:#1E8E4E;--red:#C62828;--blue:#1C5FB8;--cream:#FFF8EA}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Nirmala UI","Noto Sans Devanagari",sans-serif}
+button{font:inherit;cursor:pointer;color:inherit}
+header{padding:18px 24px 10px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}
+.brand{font-size:22px;font-weight:700}
+.badge{font-size:11px;font-weight:600;background:#fff;border:1px solid var(--line);border-radius:999px;padding:2px 8px;vertical-align:middle;margin-left:6px;color:var(--muted)}
+.tag{color:var(--muted)}
+.chips{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.chip{font-size:12.5px;padding:4px 10px;border-radius:999px;background:#fff;border:1px solid var(--line)}
+.chip.ok{border-color:#BFE3CC;background:#EEF8F1}
+.chip.bad{border-color:#F2C6C6;background:#FDF0F0}
+.demobar{margin:0 24px 16px;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.demobar .label{font-weight:600;font-size:13px;color:var(--muted)}
+.btn{padding:7px 12px;border-radius:10px;border:1px solid var(--line);background:#FBFAF7}
+.btn:hover{background:#F3EFE7}
+.btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+.btn.primary.blue{background:var(--blue);border-color:var(--blue)}
+.say{display:flex;gap:6px;flex:1;min-width:280px;margin:0}
+.say input{flex:1;padding:8px 10px;border-radius:10px;border:1px solid var(--line);font:inherit}
+.tries{width:100%}
+.tries summary{cursor:pointer;color:var(--muted);font-size:13px}
+.try-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.try{border:1px solid var(--line);background:#FBFAF7;border-radius:999px;padding:5px 12px}
+.try i{color:var(--muted);font-style:normal;font-size:12px;margin-left:4px}
+.stage{display:grid;grid-template-columns:384px 1fr;gap:24px;padding:0 24px 18px;align-items:start}
+@media(max-width:980px){.stage{grid-template-columns:1fr}.phone-wrap{justify-self:center}}
+.phone{width:372px;max-width:100%;height:740px;border-radius:44px;background:#141414;padding:12px;box-shadow:0 12px 34px rgba(0,0,0,.2)}
+.screen{width:100%;height:100%;border-radius:33px;background:var(--cream);overflow:hidden;display:flex;flex-direction:column;position:relative}
+.phone-note{font-size:12.5px;color:var(--muted);text-align:center;margin-top:10px;max-width:372px}
+.statusbar{display:flex;justify-content:space-between;padding:10px 22px 4px;font-size:13px;color:#555}
+.home{flex:1;display:flex;flex-direction:column;align-items:center;padding:10px 22px 24px}
+.bigtime{font-size:64px;font-weight:300;margin-top:18px;line-height:1}
+.bigtime span{font-size:22px;margin-left:6px}
+.hello{font-size:27px;margin-top:12px}
+.banner{margin:22px 0 10px;background:#fff;border:1px solid #EADFC9;border-radius:16px;padding:12px 14px;min-height:70px;width:100%}
+.banner.empty{visibility:hidden}
+.b-hi{font-size:20px}
+.b-en{font-size:13px;color:#666;margin-top:4px}
+.talk{margin-top:auto;width:136px;height:136px;border-radius:50%;border:none;background:var(--green);color:#fff;box-shadow:0 8px 22px rgba(30,142,78,.35);display:grid;place-items:center}
+.talk:active{transform:scale(.97)}
+.talk-hi{font-size:31px;font-weight:700;margin-top:14px}
+.talk-en{font-size:13px;color:#666;margin-top:4px;text-align:center}
+.sos{margin-top:16px;width:100%;padding:14px 0;border-radius:18px;border:none;background:var(--red);color:#fff;font-size:23px;font-weight:700;letter-spacing:.02em}
+.lvl{height:8px;background:#E8E2D6;border-radius:6px;overflow:hidden;margin-top:6px}
+.lvl span{display:block;height:100%;background:var(--green);transform-origin:left;transform:scaleX(.04);transition:transform .08s linear}
+.mic[data-act]{cursor:pointer}
+.ringing{flex:1;display:flex;flex-direction:column;align-items:center;padding:38px 22px 30px}
+.avatar{width:124px;height:124px;border-radius:50%;background:#FBE3E3;color:#D64545;display:grid;place-items:center;font-size:52px;animation:pulse 1.4s infinite}
+.avatar.child{background:#E3EEFB;color:var(--blue);font-weight:700}
+.caller{font-size:31px;font-weight:700;margin-top:22px;text-align:center}
+.caller span{font-weight:400;font-size:20px}
+.sub{font-size:23px;margin-top:8px}
+.sub-en{font-size:13px;color:#666}
+.ring-actions{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%}
+.big{font-size:27px;font-weight:700;padding:22px 0;border-radius:20px;border:none}
+.big.answer{background:var(--green);color:#fff}
+.big.later{background:#E7E1D6;color:#333}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(214,69,69,.35)}70%{box-shadow:0 0 0 24px rgba(214,69,69,0)}100%{box-shadow:0 0 0 0 rgba(214,69,69,0)}}
+.incall{flex:1;display:flex;flex-direction:column;padding:10px 18px 22px;min-height:0}
+.call-top{display:flex;justify-content:space-between;align-items:baseline}
+.who{font-size:20px;font-weight:700}
+.timer{font-variant-numeric:tabular-nums;color:#666}
+.cap{margin-top:12px;background:#fff;border-radius:18px;padding:16px;border:1px solid #EADFC9;min-height:150px}
+.cap-hi{font-size:27px;line-height:1.38}
+.cap-hi.dim{color:#aaa}
+.cap-en{font-size:14px;color:#666;margin-top:8px}
+.you{margin-top:12px;font-size:20px;background:#EAF3FF;border-radius:14px;padding:10px 12px}
+.you span{color:var(--blue);font-weight:700}
+.mic{margin-top:12px;min-height:28px;font-size:19px;color:#555}
+.mic.on{color:var(--green)}
+.mic.on::before{content:'';display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--green);margin-right:8px;animation:blink 1s infinite}
+.mic em{font-size:13px;color:#888;font-style:normal;margin-left:6px}
+.answers{display:grid;gap:10px;margin-top:10px}
+.answers.n2{grid-template-columns:1fr 1fr}
+.answers.n3{grid-template-columns:1fr 1fr 1fr}
+.ans{font-size:26px;font-weight:700;padding:16px 0;border-radius:16px;border:2px solid #CFC6B6;background:#fff}
+.answers.n3 .ans{font-size:18px}
+.spacer{flex:1}
+.hang{align-self:center;width:76px;height:76px;border-radius:50%;border:none;background:var(--red);color:#fff;display:grid;place-items:center;flex:none}
+.hang svg{transform:rotate(135deg)}
+.overlay{position:absolute;inset:0;background:#B71C1C;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:3}
+.ov-big{font-size:86px;font-weight:800;line-height:1}
+.ov-hi{font-size:26px;margin-top:14px}
+.ov-en{font-size:14px;opacity:.85;margin-top:8px}
+@keyframes blink{50%{opacity:.25}}
+.convo{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-top:10px;padding:2px 2px 6px}
+.b{max-width:90%;padding:10px 12px;border-radius:16px;font-size:19px;line-height:1.38}
+.b.ai{align-self:flex-start;background:#fff;border:1px solid #EADFC9;border-bottom-left-radius:6px}
+.b.ai.last .b-hi{font-size:23px}
+.b.me{align-self:flex-end;background:#DCEBFF;border-bottom-right-radius:6px}
+.b-en{font-size:12.5px;color:#666;margin-top:4px;line-height:1.35}
+.b.thinking{display:flex;gap:6px;padding:14px 16px}
+.b.thinking span{width:9px;height:9px;border-radius:50%;background:#B9AE9A;animation:blink 1s infinite}
+.b.thinking span:nth-child(2){animation-delay:.2s}
+.b.thinking span:nth-child(3){animation-delay:.4s}
+.incall .mic{margin-top:6px}
+.family{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px}
+.fam-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:12px}
+.fam-title{font-size:20px;font-weight:700}
+.fam-sub{color:var(--muted)}
+.demo-clock{text-align:right;color:var(--muted);font-size:12px;flex:none}
+.demo-clock b{font-size:18px;color:var(--ink)}
+.stack{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.alert{border-radius:14px;padding:12px 14px;border:1px solid}
+.alert.red{background:#FDECEC;border-color:#F3B7B7}
+.alert.amber{background:#FFF4E0;border-color:#F2D29B}
+.alert.blue{background:#EAF2FD;border-color:#B9D2F3}
+.a-head{display:flex;gap:8px;align-items:baseline}
+.a-title{font-weight:700;flex:1}
+.a-time{color:var(--muted);font-size:12px;flex:none}
+.a-detail{margin:4px 0 8px}
+.a-actions{display:flex;gap:8px;flex-wrap:wrap}
+.calm{background:#EEF8F1;border:1px solid #BFE3CC;border-radius:14px;padding:12px 14px;margin-bottom:14px;color:#14532D}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:700px){.grid2{grid-template-columns:1fr}}
+.card{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.card h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.med{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dashed #EEE8DC}
+.med:last-child{border-bottom:none}
+.m-time{width:70px;color:var(--muted);font-size:13px;flex:none}
+.m-name{flex:1}
+.chip-s{font-size:12px;padding:3px 8px;border-radius:999px;flex:none}
+.chip-s.ok{background:#E3F4E9;color:#14532D}
+.chip-s.wait{background:#E8EEF9;color:#1C3F7A}
+.chip-s.bad{background:#FBE2E2;color:#8A1C1C}
+.chip-s.warn{background:#FFF0D6;color:#7A4A00}
+.chip-s.none{background:#F1EEE8;color:#555}
+.week{display:flex;gap:6px;justify-content:space-between}
+.day{text-align:center;flex:1}
+.dot{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;margin:0 auto;font-size:20px;background:#F1EEE8}
+.dot.good{background:#E3F4E9}
+.dot.low{background:#FFE9C7}
+.d{font-size:11px;color:var(--muted);margin-top:4px}
+.note{font-size:12.5px;color:var(--muted);margin-top:8px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:1100px){.tiles{grid-template-columns:1fr 1fr}}
+.tile{background:#FAF8F3;border-radius:12px;padding:10px}
+.t-big{font-size:24px;font-weight:700}
+.t-lbl{font-size:13px;font-weight:600}
+.t-sub{font-size:12px;color:var(--muted)}
+.feed{list-style:none;margin:0;padding:0;max-height:270px;overflow:auto}
+.feed li{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid #F1ECE2;font-size:14px}
+.f-time{width:70px;flex:none;color:var(--muted);font-size:12.5px}
+.feed li.f-alert{color:#8A1C1C;font-weight:600}
+.feed li.f-warn{color:#7A4A00}
+.feed li.f-ok{color:#14532D}
+.feed li.f-req{color:#1C3F7A}
+.privacy{font-size:13px;color:var(--muted);margin:6px 2px 0}
+footer{padding:0 24px 28px;color:var(--muted);font-size:12.5px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#222;color:#fff;padding:10px 16px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;z-index:9}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="brand"><span id="app-name">Sannidhya</span><span class="badge">prototype</span></div>
+    <div class="tag">A voice companion that keeps India's elders company and keeps their families close. Talk to it in Hindi.</div>
+  </div>
+  <div class="chips"><span class="chip" id="chip-ai"></span><span class="chip" id="chip-mic"></span><span class="chip" id="chip-voice"></span></div>
+</header>
+
+<div class="demobar">
+  <span class="label">Demo controls</span>
+  <button class="btn" id="btn-med">💊 Medicine call</button>
+  <button class="btn" id="btn-ff">⏩ +30 min</button>
+  <button class="btn" id="btn-scale">📋 Monthly check</button>
+  <button class="btn" id="btn-voice">🔊 Voice on</button>
+  <button class="btn" id="btn-listen" hidden>🎧 AI listening: on</button>
+  <button class="btn" id="btn-reset">↺ Reset demo</button>
+  <form class="say" id="say-form">
+    <input id="say-input" placeholder="Type what Papa ji says, instead of speaking…" autocomplete="off">
+    <button class="btn primary" type="submit">Say it</button>
+  </form>
+  <details class="tries">
+    <summary>Not sure what to say? Try these</summary>
+    <div class="try-list">
+      <button class="try" data-say="हाँ, ले ली">हाँ, ले ली<i>Yes, I took it</i></button>
+      <button class="try" data-say="अभी नहीं, खाना खा के लूँगा">अभी नहीं, खाना खा के लूँगा<i>Not now, after food</i></button>
+      <button class="try" data-say="आज बहुत अकेला लग रहा है">आज बहुत अकेला लग रहा है<i>I feel very lonely today</i></button>
+      <button class="try" data-say="बेटे की बहुत याद आती है">बेटे की बहुत याद आती है<i>I miss my son</i></button>
+      <button class="try" data-say="मुझे डॉक्टर को दिखाना है, घुटने में दर्द है">मुझे डॉक्टर को दिखाना है, घुटने में दर्द है<i>I need a doctor, my knee hurts</i></button>
+      <button class="try" data-say="दूध और सब्ज़ी मंगवा दो">दूध और सब्ज़ी मंगवा दो<i>Order milk and vegetables</i></button>
+      <button class="try" data-say="मैं गिर गया, मदद करो">मैं गिर गया, मदद करो<i>I fell, help</i></button>
+      <button class="try" data-say="चलो, अब रखता हूँ">चलो, अब रखता हूँ<i>Okay, bye</i></button>
+    </div>
+  </details>
+</div>
+
+<main class="stage">
+  <section class="phone-wrap">
+    <div class="phone"><div class="screen" id="screen"></div></div>
+    <p class="phone-note">Papa ji's phone. In the real product there is no app to learn: he saves one number, then calls it (or just gives a missed call and it calls him back), or presses his phone's SOS key. It works on any basic phone.</p>
+  </section>
+  <section class="family" id="family"></section>
+</main>
+
+<footer>
+  Demo only: no real calls, orders or messages are sent, and the family data is sample data. In a real emergency in India, call 108 for an ambulance.
+  Free mental-health support: Tele-MANAS 14416 (24×7). Helpline for senior citizens: Elderline 14567.
+</footer>
+<div class="toast" id="toast"></div>
+
+<!-- ============================================================
+     ENGINE: understanding speech and running the conversation.
+     No browser APIs in here, so it can be tested on its own.
+     ============================================================ -->
+<script id="engine">
+const STATE_VERSION = 4;
+
+// Change names, medicines and times here.
+const CONFIG = {
+  appName: 'Sannidhya',
+  parent: { hi: 'पापा जी', en: 'Papa ji', g: 'm' },          // g: 'm' or 'f'
+  child: { hi: 'राहुल', en: 'Rahul', g: 'm', relation: 'son', city: 'Bengaluru' },
+  neighbour: { hi: 'शर्मा जी', en: 'Sharma ji' },
+  meds: [
+    { id: 'bp', hi: 'बीपी की दवा', en: 'BP tablet', time: 8 * 60, when: 'सुबह के आठ' },
+    { id: 'sugar', hi: 'शुगर की दवा', en: 'sugar tablet', time: 14 * 60, when: 'दोपहर के दो' },
+    { id: 'calcium', hi: 'कैल्शियम की गोली', en: 'calcium tablet', time: 21 * 60, when: 'रात के नौ' },
+  ],
+};
+
+// ---------- text matching ----------
+// Speech comes back mostly in Hindi script, sometimes with English words.
+// norm() makes spellings comparable: no nukta, ँ → ं, no punctuation.
+function norm(s) {
+  return ' ' + String(s || '').normalize('NFD').toLowerCase()
+    .replace(/ँ/g, 'ं')
+    .replace(/[़‌‍]/g, '')
+    .replace(/[।॥.,!?;:"'“”‘’()\[\]{}…\-–—_/\\|]+/g, ' ')
+    .replace(/\s+/g, ' ').trim() + ' ';
+}
+// A keyword ending in * matches any word that starts with it; others match whole words or phrases.
+// Elders often call the companion "बेटा"/"बेटी" ("ठीक हूँ बेटा"). That's just a way of addressing her,
+// not talk about their son or daughter, so drop it before looking for keywords.
+function devocative(s) {
+  let t = String(s || '').trim();
+  t = t.replace(/^(बेटा|बेटी|बिटिया|beta|beti)(\s+(जी|ji))?\s*[,،!।]\s*/iu, '');
+  const m = t.match(/^(.*?)[,\s]+(बेटा|बेटी|बिटिया|beta|beti)(\s+(जी|ji))?[\s.!?।]*$/iu);
+  if (m && m[1].trim() && !/(मेरा|मेरी|मेरे|अपना|अपनी|अपने|हमारा|हमारी|हमारे|उसका|उसकी|का|की|के|एक|mera|meri|mere|apna|apni|ka|ki|ke)$/iu.test(m[1].trim())) t = m[1];
+  return t;
+}
+function kw(list) {
+  return list.map((k) => {
+    const star = k.endsWith('*');
+    return { n: norm(star ? k.slice(0, -1) : k).trim(), star };
+  });
+}
+function has(t, L) {
+  for (const k of L) {
+    if (k.star ? t.includes(' ' + k.n) : t.includes(' ' + k.n + ' ')) return k.n;
+  }
+  return null;
+}
+function anyHas(T, L) { return T.some((t) => has(t, L)); }
+
+const YES_MED = kw(['हाँ', 'हा', 'हाँ जी', 'हांजी', 'जी हाँ', 'ले ली', 'ले लिया', 'ले लिए', 'ले लिये', 'खा ली', 'खा लिया', 'खा लिए', 'खा लिये', 'हो गया', 'ले चुका', 'ले चुकी', 'कर ली', 'लै लई', 'खा लई', 'डन', 'done', 'yes', 'haan', 'ha', 'han', 'le li', 'le liya', 'le liye', 'kha li', 'kha liya', 'kha liye', 'ho gaya', 'lai layi', 'kha layi', 'i took', 'took it', 'i have taken', 'i ve taken', 'have taken', 'already taken', 'already took']);
+const YES = YES_MED.concat(kw(['जी', 'ठीक है', 'ठीक', 'बिल्कुल', 'जरूर', 'ओके', 'बोल दो', 'बता दो', 'बताओ', 'बताइए', 'कर दो', 'करो', 'सुनाओ', 'सुना दो', 'सुनाइए', 'चलो', 'ok', 'okay', 'theek hai', 'bilkul', 'zaroor', 'bata do', 'bol do', 'suna do', 'sunao', 'kar do', 'sure']));
+const NO = kw(['नहीं', 'नही', 'ना', 'न', 'मत', 'रहने दो', 'जरूरत नहीं', 'no', 'nahi', 'nahin', 'na', 'mat', 'rehne do', 'not taken', 'haven t', 'have not', 'didn t', 'did not', 'not yet', 'nope', 'nahi li', 'nahi liya', 'nahi khai']);
+const LATER = kw(['अभी नहीं', 'बाद में', 'बाद मे', 'थोड़ी देर में', 'खाना खा के', 'खाना खाके', 'खाना खाकर', 'खाने के बाद', 'ले लूँगा', 'ले लूँगी', 'लूँगा', 'लूँगी', 'लेता हूँ', 'लेती हूँ', 'अभी लेता', 'अभी लेती', 'भूल गया', 'भूल गई', 'भूल गयी', 'abhi nahi', 'baad mein', 'baad me', 'khana kha ke', 'le lunga', 'le lungi', 'bhool gaya', 'bhool gayi', 'later']);
+const MILD = kw(['थोड़ा', 'थोड़ा सा', 'हल्का', 'हल्का सा', 'ठीक हूँ', 'अब ठीक', 'ज़्यादा नहीं', 'इतना नहीं', 'जरूरत नहीं', 'रहने दो', 'thoda', 'halka', 'theek hoon', 'zyada nahi', 'itna nahi', 'rehne do']);
+const FINE = kw(['ठीक', 'बेहतर', 'अच्छा', 'अच्छी', 'आराम है', 'theek', 'better', 'achha', 'accha', 'fine']);
+const CALL_NOW = kw(['बुलाओ', 'बुला लो', 'बुला दो', 'बुलाइए', 'जल्दी', 'bulao', 'bula lo', 'jaldi']);
+const EMERGENCY = kw(['गिर*', 'सीने में*', 'छाती में*', 'दिल में दर्द', 'दिल का दौरा', 'हार्ट अटैक', 'साँस नहीं', 'साँस फूल*', 'साँस लेने में', 'दम घुट*', 'चक्कर*', 'बेहोश*', 'खून*', 'मदद*', 'बचाओ', 'बचा लो', 'बचाइए', 'एम्बुलेंस', 'एंबुलेंस', 'एमबुलेंस', 'इमरजेंसी', 'सुन्न', 'लकवा', 'gir*', 'seene mein*', 'chhati mein*', 'chest pain', 'saans nahi', 'saans phool*', 'dam ghut*', 'chakkar*', 'behosh*', 'khoon', 'madad*', 'bachao', 'bacha lo', 'ambulance', 'emergency', 'help', 'fell', 'fallen', 'dizzy', 'faint*', 'bleeding', 'can t breathe', 'cannot breathe', 'short of breath', 'heart attack', 'stroke', 'unconscious']);
+const CRISIS = kw(['जीने का मन नहीं', 'जीने की इच्छा नहीं', 'जीना नहीं चाहता', 'जीना नहीं चाहती', 'मरना चाहता', 'मरना चाहती', 'मर जाना चाहता', 'मर जाना चाहती', 'मर जाऊँ', 'मर जाऊँगा', 'मर जाऊँगी', 'मौत आ जाए', 'ज़िंदा नहीं रहना', 'ज़िंदगी ख़त्म', 'ख़ुद को ख़त्म', 'आत्महत्या', 'ख़ुदकुशी', 'jeene ka mann nahi', 'marna chahta', 'marna chahti', 'mar jaana', 'mar jana', 'zinda nahi rehna', 'khudkushi', 'suicide', 'end my life', 'want to die', 'kill myself', 'no reason to live', 'don t want to live']);
+const LOW = kw(['अकेला', 'अकेली', 'अकेलापन', 'अकेले*', 'उदास*', 'मन नहीं लग*', 'मन उदास', 'दुखी', 'दुःखी', 'रोना आ*', 'रोने का मन', 'याद आ*', 'कोई बात नहीं करता', 'कोई पूछता नहीं', 'सूना*', 'बोर*', 'अच्छा नहीं लग रहा', 'akela', 'akeli', 'akelapan', 'udaas*', 'udas*', 'mann nahi lag*', 'dukhi', 'lonely', 'sad', 'bore*', 'alone', 'depressed', 'miss my', 'nobody', 'no one']);
+const DOCTOR = kw(['डॉक्टर*', 'डाक्टर*', 'दिखाना', 'दिखाने', 'दिखा दो', 'अपॉइंटमेंट', 'अपोइंटमेंट', 'अपाइंटमेंट', 'एपॉइंटमेंट', 'चेकअप', 'चेक अप', 'जाँच करवा*', 'अस्पताल', 'हॉस्पिटल', 'क्लिनिक', 'doctor*', 'appointment', 'checkup', 'check up', 'dikhana', 'dikhane', 'hospital', 'clinic']);
+const MANGWA = kw(['मँगवा*', 'मंगा दो', 'मंगाना', 'मंगा देना', 'भिजवा*', 'ऑर्डर', 'आर्डर', 'ले आओ', 'ले आना', 'ला दो', 'ला देना', 'mangwa*', 'manga do', 'mangana', 'order', 'le aao', 'la do', 'bhijwa*']);
+const NEED = kw(['चाहिए', 'ख़त्म हो*', 'खतम हो*', 'chahiye', 'khatam*', 'khatm*']);
+const GOODS = kw(['सामान', 'राशन', 'किराना', 'saman', 'samaan', 'ration', 'kirana', 'grocery', 'groceries']);
+const BHAJAN = kw(['भजन*', 'गाना', 'गाने', 'गीत', 'संगीत', 'कीर्तन', 'आरती', 'bhajan*', 'gaana', 'gana', 'geet', 'song*', 'music']);
+const END = kw(['अब रखता*', 'अब रखती*', 'रखता हूँ', 'रखती हूँ', 'फ़ोन रख*', 'बाय', 'अलविदा', 'फिर बात करेंगे', 'बाद में बात करेंगे', 'बस इतना', 'बंद करो', 'bye', 'goodbye', 'alvida', 'phir baat karenge', 'rakhta hoon', 'rakhti hoon']);
+const POSITIVE = kw(['अच्छा', 'अच्छी', 'अच्छे', 'बढ़िया', 'मज़ा', 'खुश', 'मस्त', 'ठीक है', 'ठीक हूँ', 'ठीक', 'बेहतर', 'आराम है', 'achha', 'accha', 'acha', 'badhiya', 'khush', 'mast', 'theek', 'better', 'good', 'fine']);
+const FAMILY = kw(['पोता', 'पोती', 'पोते', 'नाती', 'नातिन', 'बेटा', 'बेटी', 'बेटे', 'बहू', 'दामाद', 'बच्चे', 'बच्चों', CONFIG.child.hi, 'pota', 'poti', 'beta', 'beti', 'bahu', 'bachche', CONFIG.child.en]);
+const NOSTALGIA = kw(['पहले*', 'पुराने*', 'पुरानी*', 'जवानी', 'गाँव', 'नौकरी', 'स्कूल', 'शादी', 'बचपन', 'purane*', 'pehle*', 'gaon', 'naukri', 'bachpan', 'school']);
+const PAIN = kw(['दर्द', 'दुख रहा', 'दुख रही', 'दुखता', 'तकलीफ़*', 'तबीयत ठीक नहीं', 'तबियत ठीक नहीं', 'तबीयत ख़राब', 'बीमार', 'कमज़ोरी', 'थकान', 'सूजन', 'जलन', 'बढ़ गई', 'बढ़ गया', 'dard', 'pain', 'takleef', 'bimar', 'kamzori', 'thakan']);
+const MORE = kw(['और बात*', 'और बातें*', 'बातें कर*', 'बात करते*', 'बात करो', 'बात कीजिए', 'और बताओ', 'और बताइए', 'aur baat*', 'baatein*', 'more', 'talk more']);
+const REST = kw(['आराम*', 'सोने*', 'सो जा*', 'सोता हूं', 'सोती हूं', 'aaram*', 'aram*', 'rest', 'sleep*']);
+// A bare "बस" ("that's all") ends a chat; "बस से गया" (went by bus) doesn't.
+const BARE_END = ['बस', 'बस जी', 'बस बस', 'बस इतना ही', 'बस इतना', 'bas', 'bas ji', 'bas itna hi'];
+const STILL = kw(['अभी भी', 'अब भी', 'still', 'abhi bhi', 'ab bhi']);
+const FORGOT = kw(['भूल*', 'याद नहीं', 'ध्यान नहीं', 'bhool*', 'bhul*', 'yaad nahi', 'forgot', 'forget']);
+const FINISHED = kw(['ख़त्म*', 'खतम*', 'नहीं बची', 'नहीं बचा', 'khatam*', 'khatm*', 'finished', 'ran out', 'run out']);
+const PROBLEM = kw(['परेशानी', 'परेशान', 'दिक्कत', 'समस्या', 'चिंता', 'टेंशन', 'मुश्किल', 'पैसे*', 'पेंशन', 'problem*', 'pareshani', 'pareshan', 'dikkat', 'samasya', 'chinta', 'tension', 'worried', 'worry', 'trouble', 'issue*']);
+
+// [keywords, what we say, needs a pain word too?]
+const BODY = [
+  [kw(['घुटन*', 'ghutn*', 'knee*']), { hi: 'घुटने में दर्द', obl: 'घुटने के दर्द', en: 'knee pain' }, true],
+  [kw(['कमर', 'kamar', 'back pain']), { hi: 'कमर में दर्द', obl: 'कमर के दर्द', en: 'back pain' }, true],
+  [kw(['सिर', 'सिर में', 'सर में', 'सिरदर्द', 'सर दर्द', 'sir dard', 'sar dard', 'headache']), { hi: 'सिर में दर्द', obl: 'सिर के दर्द', en: 'a headache' }, true],
+  [kw(['पैर*', 'टाँग*', 'pair', 'tang', 'leg*']), { hi: 'पैर में दर्द', obl: 'पैर के दर्द', en: 'leg pain' }, true],
+  [kw(['पेट*', 'pet', 'stomach']), { hi: 'पेट में दर्द', obl: 'पेट के दर्द', en: 'a stomach ache' }, true],
+  [kw(['दाँत*', 'daant', 'dant', 'tooth*', 'teeth']), { hi: 'दाँत में दर्द', obl: 'दाँत के दर्द', en: 'a toothache' }, true],
+  [kw(['आँख*', 'aankh*', 'eye*']), { hi: 'आँखों में तकलीफ़', obl: 'आँखों की तकलीफ़', en: 'eye trouble' }, true],
+  [kw(['बुखार', 'bukhar', 'fever']), { hi: 'बुखार', obl: 'बुखार', en: 'a fever' }, false],
+  [kw(['खाँसी', 'khansi', 'cough']), { hi: 'खाँसी', obl: 'खाँसी', en: 'a cough' }, false],
+  [kw(['नींद नहीं', 'नींद कम', 'neend nahi']), { hi: 'नींद नहीं आ रही', obl: 'नींद की तकलीफ़', en: 'trouble sleeping' }, false],
+  [kw(['शुगर', 'sugar']), { hi: 'शुगर की तकलीफ़', obl: 'शुगर की जाँच', en: 'a sugar check' }, true],
+  [kw(['बीपी', 'bp', 'ब्लड प्रेशर']), { hi: 'बीपी की तकलीफ़', obl: 'बीपी की जाँच', en: 'a BP check' }, true],
+];
+const GENERIC_PAIN = { hi: 'आपको तकलीफ़ है', obl: 'इस तकलीफ़', en: "you're not feeling well" };
+
+const ITEMS = [
+  [kw(['दूध', 'doodh', 'dudh', 'milk']), 'दूध', 'milk'],
+  [kw(['सब्ज़ी*', 'sabzi*', 'sabji*', 'vegetable*']), 'सब्ज़ी', 'vegetables'],
+  [kw(['आटा', 'atta', 'aata']), 'आटा', 'atta (flour)'],
+  [kw(['चावल', 'chawal', 'rice']), 'चावल', 'rice'],
+  [kw(['दाल', 'dal', 'daal']), 'दाल', 'dal'],
+  [kw(['चीनी', 'cheeni', 'chini']), 'चीनी', 'sugar'],
+  [kw(['चाय*', 'chai*', 'tea']), 'चायपत्ती', 'tea'],
+  [kw(['तेल', 'tel']), 'तेल', 'cooking oil'],
+  [kw(['फल', 'phal', 'fruit*']), 'फल', 'fruit'],
+  [kw(['केला', 'केले', 'kela', 'kele', 'banana*']), 'केले', 'bananas'],
+  [kw(['ब्रेड', 'bread']), 'ब्रेड', 'bread'],
+  [kw(['अंडे', 'अंडा', 'ande', 'anda', 'egg*']), 'अंडे', 'eggs'],
+  [kw(['दही', 'dahi', 'curd']), 'दही', 'curd'],
+  [kw(['साबुन', 'sabun', 'soap']), 'साबुन', 'soap'],
+  [kw(['बिस्कुट', 'biscuit*']), 'बिस्कुट', 'biscuits'],
+  [kw(['नमक', 'namak', 'salt']), 'नमक', 'salt'],
+  [kw(['घी', 'ghee']), 'घी', 'ghee'],
+  [kw(['आलू', 'aloo', 'alu']), 'आलू', 'potatoes'],
+  [kw(['प्याज़', 'pyaz', 'pyaaz', 'onion*']), 'प्याज़', 'onions'],
+  [kw(['टमाटर', 'tamatar', 'tomato*']), 'टमाटर', 'tomatoes'],
+  [kw(['दवा*', 'dawa*', 'dawai*', 'medicine*']), 'दवाइयाँ', 'medicine refill'],
+];
+const ITEM_ALL = ITEMS.reduce((a, it) => a.concat(it[0]), []);
+
+// The standard three-question loneliness scale, asked by voice.
+// Answers score 1 (hardly ever), 2 (sometimes), 3 (often): total 3 to 9, 6 or more = lonely.
+const SC_NEVER = kw(['कभी नहीं', 'कभी भी नहीं', 'बिल्कुल नहीं', 'बहुत कम', 'कम ही', 'नहीं', 'never', 'hardly', 'kabhi nahi', 'bilkul nahi']);
+const SC_SOME = kw(['कभी कभी', 'कभी कभार', 'कभी', 'थोड़ा', 'sometimes', 'kabhi kabhi', 'kabhi kabhar', 'thoda']);
+const SC_OFTEN = kw(['अक्सर', 'बहुत बार', 'हमेशा', 'रोज़', 'ज़्यादातर', 'बहुत', 'often', 'always', 'aksar', 'hamesha', 'roz', 'bahut']);
+function scaleValue(t) {
+  if (has(t, SC_NEVER)) return 1;
+  if (has(t, SC_SOME)) return 2;
+  if (has(t, SC_OFTEN)) return 3;
+  return 0;
+}
+
+function fmtTime(min) {
+  min = ((Math.round(min) % 1440) + 1440) % 1440;
+  let h = Math.floor(min / 60);
+  const m = min % 60, ap = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  return h + ':' + String(m).padStart(2, '0') + ' ' + ap;
+}
+function cap(s) { s = String(s || ''); return s.charAt(0).toUpperCase() + s.slice(1); }
+function joinHi(list) {
+  if (list.length <= 1) return list.join('');
+  return list.slice(0, -1).join(', ') + ' और ' + list[list.length - 1];
+}
+function itemsFrom(q) {
+  const out = [];
+  for (const [L, hi, en] of ITEMS) {
+    const k = has(q, L);
+    if (k && !out.some((o) => o.en === en)) out.push({ hi, en, at: q.indexOf(' ' + k) });
+  }
+  return out.sort((a, b) => a.at - b.at).map(({ hi, en }) => ({ hi, en }));   // in the order he said them
+}
+function reasonFrom(q) {
+  for (const [L, info] of BODY) if (has(q, L)) return info;
+  if (has(q, PAIN)) return GENERIC_PAIN;
+  return null;
+}
+function whenFrom(q) {
+  let day = { hi: 'कल', en: 'tomorrow' };
+  if (has(q, kw(['परसों', 'parson', 'parso']))) day = { hi: 'परसों', en: 'the day after tomorrow' };
+  else if (has(q, kw(['आज', 'aaj', 'today']))) day = { hi: 'आज', en: 'today' };
+  let slot = 'morning';
+  if (has(q, kw(['शाम*', 'shaam*', 'sham', 'evening']))) slot = 'evening';
+  else if (has(q, kw(['दोपहर*', 'dopahar*', 'afternoon']))) slot = 'afternoon';
+  const part = { morning: ['सुबह', 'morning'], afternoon: ['दोपहर', 'afternoon'], evening: ['शाम', 'evening'] }[slot];
+  return { hi: day.hi + ' ' + part[0], en: day.en === 'today' ? 'this ' + part[1] : day.en + ' ' + part[1], slot };
+}
+const SLOT = { morning: { hi: 'साढ़े दस बजे', en: '10:30 AM' }, afternoon: { hi: 'ढाई बजे', en: '2:30 PM' }, evening: { hi: 'छह बजे', en: '6:00 PM' } };
+
+function freshState(date) {
+  const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const t = (date || new Date()).getDay();
+  const prev = [4, 3, 2, 1].map((k) => days[(t - k + 7) % 7]);
+  const meds = {};
+  CONFIG.meds.forEach((m) => { meds[m.id] = { status: 'pending' }; });
+  return {
+    v: STATE_VERSION, seq: 10, clock: 7 * 60 + 55,
+    meds, snooze: null, recheck: null, missedRow: 0,
+    alerts: [], requests: [],
+    feed: [{ at: 7 * 60 + 30, kind: 'info', text: 'Good morning! Yesterday: 2 chats (11 min) and all 3 medicines taken.' }],
+    week: [{ d: prev[0], m: 'ok' }, { d: prev[1], m: 'low' }, { d: prev[2], m: 'good' }, { d: prev[3], m: 'low' }],
+    today: days[t], todayMood: null,
+    lonely: [{ label: 'When he joined', score: 7 }],
+    stats: { parentCalls: 3, lowAlerts: 1, callbacks: 1 },
+    memory: [{ hi: 'घुटने में दर्द', obl: 'घुटने के दर्द', en: 'knee pain', when: 'yesterday' }],
+    memAsked: false, voiceOn: true,
+  };
+}
+
+// ---------- the conversation ----------
+// io is supplied by the page: say(), listen(), heard(), tune(), overlay(), end(), update(), notify().
+function createEngine(io, S) {
+  const PH = CONFIG.parent.hi, PE = CONFIG.parent.en;
+  const CHI = CONFIG.child.hi, CHE = CONFIG.child.en;
+  const NBI = CONFIG.neighbour.hi, NBE = CONFIG.neighbour.en;
+  const g = (m, f) => (CONFIG.parent.g === 'f' ? f : m);
+  const gc = (m, f) => (CONFIG.child.g === 'f' ? f : m);
+  const he = g('he', 'she'), He = g('He', 'She'), him = g('him', 'her'), his = g('his', 'her');
+  const YN = [{ label: 'हाँ', value: 'हाँ' }, { label: 'नहीं', value: 'नहीं' }];
+  const WHEN_BTNS = [{ label: 'कल सुबह', value: 'कल सुबह' }, { label: 'कल शाम', value: 'कल शाम' }];
+  const SCALE_BTNS = [{ label: 'कभी नहीं', value: 'कभी नहीं' }, { label: 'कभी-कभी', value: 'कभी-कभी' }, { label: 'अक्सर', value: 'अक्सर' }];
+  const MOOD = { low: 'feeling low', ok: 'okay', good: 'cheerful' };
+  let C = null, seq = 0, rot = 0;
+  // Steps that stay rule-based even when AI is on: safety and the scored questionnaire.
+  const RULE_STEPS = ['emg_ask', 'emg_check', 'crisis_ask', 'scale_q'];
+
+  const run = (p) => { Promise.resolve(p).catch((e) => console.error(e)); };
+  const pick = (T, lists) => { for (const t of T) for (const L of lists) if (has(t, L)) return t; return T[0]; };
+
+  function feed(kind, text) { S.feed.unshift({ at: S.clock, kind, text }); if (S.feed.length > 80) S.feed.length = 80; }
+  function alertFamily(level, title, detail, extra) {
+    const a = Object.assign({ id: ++S.seq, level, title, detail, at: S.clock, status: 'open' }, extra || {});
+    S.alerts.unshift(a);
+    feed(level === 'red' ? 'alert' : 'warn', title);
+    return a;
+  }
+  function request(type, title, detail, data) {
+    const r = Object.assign({ id: ++S.seq, type, title, detail, at: S.clock, status: 'pending' }, data || {});
+    S.requests.unshift(r);
+    feed('req', title + ': ' + detail + ' (waiting for ' + CHE + ')');
+    return r;
+  }
+  function remember(hr) {
+    S.memory = [Object.assign({}, hr, { when: 'today' })].concat(S.memory.filter((m) => m.en !== hr.en)).slice(0, 3);
+  }
+
+  async function say(hi, en) {
+    const my = C; if (!my) return false;
+    my.lines.push({ who: 'ai', hi, en });
+    await io.say(hi, en);
+    return C === my;
+  }
+  // reask: a shorter version of the question, used if there's no answer (so we don't greet twice).
+  async function ask(step, hi, en, buttons, reask) {
+    const my = C; if (!my) return;
+    if (!(await say(hi, en))) return;
+    if (my.step !== step) my.misheard = 0;
+    my.step = step; my.buttons = buttons || []; my.lastAsk = reask ? { hi: reask[0], en: reask[1] } : { hi, en };
+    io.listen(my.buttons);
+  }
+  async function finish(hi, en) {
+    const my = C; if (!my) return;
+    if (hi && !(await say(hi, en))) return;
+    if (C === my) closeCall(my);
+  }
+  function closeCall(my) {
+    if (my.kind === 'parent' || my.chatted) {
+      const m = my.mood || 'ok';
+      const prevMood = S.todayMood;
+      S.todayMood = (m === 'low' || prevMood === 'low') ? 'low' : ((m === 'good' || prevMood === 'good') ? 'good' : 'ok');
+      feed('info', 'Chat with ' + PE + ': ' + Math.max(1, S.clock - my.startedAt) + ' min, mood: ' + MOOD[m]);
+    }
+    C = null;
+    io.end();
+    io.update();
+  }
+  const night = () => S.clock % 1440 >= 20 * 60;
+  const closeLine = () => (night()
+    ? [`ठीक है, ${PH}। अपना ख़्याल रखिए, शुभ रात्रि। जब मन करे, मुझे फ़ोन कर लीजिए।`, `Take care, ${PE}, good night. Call me whenever you feel like it.`]
+    : [`ठीक है, ${PH}। अपना ख़्याल रखिए। जब मन करे, मुझे फ़ोन कर लीजिए।`, `Take care, ${PE}. Call me whenever you feel like it.`]);
+  // What they told us earlier, said the right way: "yesterday" only if it really was yesterday.
+  const memLine = (m) => (m.when === 'today'
+    ? [`थोड़ी देर पहले आपने ${m.obl} की बात की थी, अब कैसा है?`, `Earlier today you mentioned ${m.en}. How is it now?`]
+    : [`कल आपने ${m.obl} की बात की थी, आज कैसा है?`, `Yesterday you mentioned ${m.en}. How is it today?`]);
+  // Small-talk questions that fit the time of day; none is asked twice in one call.
+  function nextFollow() {
+    const t = S.clock % 1440;
+    const L = [];
+    if (t < 11 * 60) L.push(['नाश्ते में क्या खाया?', 'What did you have for breakfast?'], ['रात को नींद ठीक आई?', 'Did you sleep well last night?']);
+    else if (t < 16 * 60) L.push(['दोपहर के खाने में क्या बना?', 'What did you have for lunch?']);
+    else if (t < 20 * 60) L.push(['शाम की चाय हो गई?', 'Have you had your evening tea?'], [`आज टहलने ${g('गए थे', 'गई थीं')}?`, 'Did you go for a walk today?']);
+    else L.push(['रात का खाना हो गया?', 'Have you had dinner?']);
+    L.push(['आज दिन में क्या-क्या किया?', 'What did you do today?'], [`आजकल टीवी पर क्या ${g('देखते', 'देखती')} हैं?`, 'What do you watch on TV these days?'], ['आज किसी से बात हुई?', 'Did you talk to anyone today?']);
+    C.asked = C.asked || [];
+    const f = L.find((x) => !C.asked.includes(x[0]));
+    if (!f) return null;
+    C.asked.push(f[0]);
+    return f;
+  }
+
+  // ----- starting calls -----
+  function startCall(kind, opts) {
+    opts = opts || {};
+    if (C) return;
+    C = { id: ++seq, kind, opts, step: null, buttons: [], turns: 0, silences: 0, misheard: 0, startedAt: S.clock, lines: [], mood: null, chatted: false, med: opts.med || null, attempt: opts.attempt || 1, returnToMed: false };
+    if (kind !== 'parent') S.missedRow = 0;
+    S.clock += 1;
+    io.update();
+    if (kind === 'parent') {
+      C.chatted = true;
+      if (opts.sos) return run(sosStart());
+      S.stats.parentCalls++;
+      if (opts.first) { C.step = 'chat'; return hear([opts.first]); }
+      // He has only pressed the button; he hasn't said anything yet. So thank him for calling,
+      // not for "hearing his voice".
+      const hello = [`नमस्ते ${PH}! आपने याद किया, बहुत अच्छा लगा।`, `Namaste ${PE}! So nice of you to call.`];
+      const m = !S.memAsked && S.memory.find((x) => x.obl);
+      if (m) {
+        S.memAsked = true; C.memRef = m;
+        const q = memLine(m);
+        return run(ask('chat', `${hello[0]} ${q[0]}`, `${hello[1]} ${q[1]}`, [], q));
+      }
+      const q = [`बताइए, ${g('कैसे', 'कैसी')} हैं?`, 'How are you today?'];
+      return run(ask('chat', `${hello[0]} ${q[0]}`, `${hello[1]} ${q[1]}`, [], q));
+    }
+    if (kind === 'med') {
+      const med = C.med;
+      if (S.snooze && S.snooze.id === med.id) S.snooze = null;
+      const short = [`${med.hi} ले ली?`, `Have you taken your ${med.en}?`];
+      if (C.attempt > 1) return run(ask('med_ask', `${PH}, ${med.hi} का समय हो गया था। अब ले ली?`, `${PE}, it was time for your ${med.en}. Have you taken it now?`, YN, short));
+      if (S.clock - med.time > 20) {      // calling late: don't say "it's 8 o'clock" at 9:30
+        const at = med.when.replace(' के ', ' ') + ' बजे';
+        return run(ask('med_ask', `नमस्ते ${PH}! ${at} वाली ${med.hi} ले ली?`, `Namaste ${PE}! Have you taken your ${fmtTime(med.time)} ${med.en}?`, YN, short));
+      }
+      return run(ask('med_ask', `नमस्ते ${PH}! ${med.when} बज गए। ${med.hi} ले ली?`, `Namaste ${PE}! It's ${fmtTime(med.time)}. Have you taken your ${med.en}?`, YN, short));
+    }
+    if (kind === 'scale') { C.answers = []; return run(scaleIntro()); }
+    if (kind === 'emg_check') {
+      S.recheck = null; C.alertId = opts.alertId;
+      return run(ask('emg_check', `${PH}, अब तबीयत कैसी है?`, `${PE}, how are you feeling now?`));
+    }
+  }
+
+  // ----- hearing the parent -----
+  // alts: what the recogniser (or typing) gave us, best guess first.
+  // meta.audio: the recorded voice, for the AI to hear itself. meta.confidence: the recogniser's confidence (0 to 1).
+  const FREE_TEXT_STEPS = [null, 'chat', 'ai', 'low_listen', 'problem_listen', 'doc_reason', 'groc_items', 'wrap', 'bhajan_fb'];
+  const PENDING = '🎤 …';
+  function hear(alts, meta) {
+    if (!C) return;
+    meta = meta || {};
+    const list = (alts || []).map((a) => String(a || '').trim()).filter(Boolean);
+    const audio = meta.audio && meta.audio.data ? meta.audio : null;
+    if (!list.length && !audio) return silence();
+    C.silences = 0; C.turns++; S.clock += 1;
+    const line = { who: 'parent', text: list[0] || PENDING };
+    C.lines.push(line);
+    io.heard(line.text);
+    const T = list.map((x) => norm(devocative(x)));
+    // Safety first, checked on every guess we already have.
+    if (T.length && C.step !== 'crisis_ask' && anyHas(T, CRISIS)) return run(crisis());
+    if (T.length && C.step !== 'emg_ask' && anyHas(T, EMERGENCY)) return run(emergency(list[0]));
+    const aiOn = io.aiAvailable && io.aiAvailable();
+    if (aiOn && (audio || !RULE_STEPS.includes(C.step))) return run(aiTurn(T, list, line, Object.assign({}, meta, { audio })));
+    if (!T.length) return run(askRepeat());
+    const unsure = typeof meta.confidence === 'number' && meta.confidence > 0 && meta.confidence < 0.45;
+    if (unsure && FREE_TEXT_STEPS.includes(C.step) && !(C.repeats > 0)) return run(askRepeat());
+    C.repeats = 0;
+    return run(ruleTurn(T, list[0]));
+  }
+  function ruleTurn(T, raw) { const h = H[C.step] || H.chat; return h(T, raw); }
+
+  // Didn't catch it: ask again, more simply each time; after three tries, let the family know.
+  function askRepeat() {
+    C.repeats = (C.repeats || 0) + 1;
+    if (C.repeats >= 3) return cannotUnderstand();
+    const again = C.repeats === 1
+      ? [`माफ़ कीजिए ${PH}, मैं ठीक से समझ नहीं पाई। एक बार फिर से बोलिए?`, "Sorry, I didn't quite catch that. Could you say it once more?"]
+      : ['माफ़ कीजिए, अभी भी साफ़ नहीं सुनाई दिया। थोड़ा धीरे और फ़ोन के पास बोलिए।', 'Sorry, still not clear. Please speak a little slowly, close to the phone.'];
+    return ask(C.step || 'chat', again[0], again[1], C.buttons);
+  }
+  async function cannotUnderstand() {
+    alertFamily('amber', `Couldn't understand ${PE} on the call`, `The words weren't clear after three tries. Please call ${him} to check.`, { type: 'unclear' });
+    io.update();
+    return finish(`माफ़ कीजिए ${PH}, आज आवाज़ साफ़ नहीं आ रही। मैं ${CHI} को बोल देती हूँ कि आपसे बात कर ले।`, `Sorry, I can't hear you clearly today. I'll ask ${CHE} to call you.`);
+  }
+
+  // ----- AI conversation (when the server has a Gemini key) -----
+  function aiPayload(list, meta) {
+    const med = C.med;
+    return {
+      utterance: list[0] || '',
+      alternatives: list.slice(1, 3),
+      confidence: typeof meta.confidence === 'number' ? Math.round(meta.confidence * 100) / 100 : null,
+      audio: meta.audio || null,
+      step: C.step,
+      history: C.lines.slice(-17, -1).filter((l) => l.who === 'ai' || l.text !== PENDING)
+        .map((l) => (l.who === 'ai' ? { role: 'assistant', text: l.hi } : { role: 'user', text: l.text })),
+      context: {
+        app: CONFIG.appName,
+        parent: { name_hi: PH, name_en: PE, gender: CONFIG.parent.g === 'f' ? 'woman' : 'man' },
+        child: { name_hi: CHI, name_en: CHE, relation: CONFIG.child.relation, city: CONFIG.child.city },
+        neighbour: NBE,
+        time: fmtTime(S.clock),
+        call: C.kind === 'med'
+          ? `Medicine check-in call for the ${med.en} (${med.hi}), due at ${fmtTime(med.time)}. Reminder number ${C.attempt}.`
+          : `${PE} called you because ${he} wanted to talk.`,
+        medicine_due: med ? { name_en: med.en, name_hi: med.hi, status: S.meds[med.id].status } : null,
+        medicines_today: CONFIG.meds.map((m) => `${m.en} at ${fmtTime(m.time)}: ${S.meds[m.id].status}`),
+        memory: S.memory.map((m) => m.en),
+        already_shared_with_family_this_call: !!C.shared,
+        requests_made_this_call: C.requests || [],
+      },
+    };
+  }
+  async function aiTurn(T, list, line, meta) {
+    const my = C;
+    C.chatted = true;
+    const payload = aiPayload(list, meta);
+    io.think(true);
+    let out = null;
+    try { out = await io.ai(payload); } catch (e) { out = null; }
+    io.think(false);
+    if (C !== my) return;
+    // What the AI heard in the recording replaces our rough guess on screen.
+    const heard = out && typeof out.heard_hi === 'string' ? out.heard_hi.trim() : '';
+    if (heard) line.text = heard;
+    else if (line.text === PENDING && list[0]) line.text = list[0];
+    if (line.text === PENDING) line.text = '🎤 (साफ़ सुनाई नहीं दिया)';
+    io.heard(line.text);
+    const texts = [heard].concat(list).filter(Boolean);
+    const HT = texts.map((x) => norm(devocative(x)));
+    const raw = texts[0] || '';
+    if (!out || typeof out.reply_hi !== 'string' || !out.reply_hi.trim()) {        // AI unreachable: rules take over
+      if (!HT.length) return askRepeat();
+      return ruleTurn(HT, raw);
+    }
+    if (C.step !== 'crisis_ask' && (out.crisis || anyHas(HT, CRISIS))) return crisis();
+    if (C.step !== 'emg_ask' && (out.emergency || anyHas(HT, EMERGENCY))) return emergency(raw || 'voice message');
+    if (RULE_STEPS.includes(C.step)) {                     // safety steps and the questionnaire stay rule-based
+      if (!HT.length || out.understood === false) return askRepeat();
+      C.repeats = 0;
+      return ruleTurn(HT, raw);
+    }
+    if (out.understood === false) {                        // the AI wasn't sure: it asks again instead of guessing
+      C.repeats = (C.repeats || 0) + 1;
+      if (C.repeats >= 3) return cannotUnderstand();
+      return ask(C.step || 'ai', out.reply_hi, typeof out.reply_en === 'string' ? out.reply_en : '', C.buttons);
+    }
+    C.repeats = 0;
+    applyAI(out);
+    const en = typeof out.reply_en === 'string' ? out.reply_en : '';
+    if (out.end_call) return finish(out.reply_hi, en);
+    if (out.play_bhajan) {
+      if (!(await say(out.reply_hi, en))) return;
+      const m2 = C;
+      await io.tune(9);
+      if (C !== m2) return;
+      return ask('ai', `कैसा लगा, ${PH}?`, `Did you like it, ${PE}?`);
+    }
+    return ask('ai', out.reply_hi, en, out.yes_no ? YN : []);
+  }
+  function applyAI(out) {
+    const med = C.med;
+    if (med && out.medicine) {
+      const st = S.meds[med.id].status;
+      if (out.medicine === 'taken' && st !== 'taken') {
+        S.meds[med.id] = { status: 'taken', at: S.clock };
+        if (S.snooze && S.snooze.id === med.id) S.snooze = null;
+        feed('ok', `${PE} took ${his} ${med.en}`);
+      } else if ((out.medicine === 'not_taken' || out.medicine === 'later') && st !== 'taken' && !C.medHandled) {
+        C.medHandled = true;
+        const why = typeof out.medicine_reason === 'string' && out.medicine_reason ? ` (${out.medicine_reason})` : '';
+        if (C.attempt >= 2) {
+          S.meds[med.id] = { status: 'missed', at: S.clock }; S.snooze = null;
+          alertFamily('amber', `${PE} hasn't taken ${his} ${med.en}`, `Reminded twice since ${fmtTime(med.time)}${why}. Please give ${him} a call.`, { type: 'med' });
+        } else {
+          S.meds[med.id] = { status: 'snoozed', at: S.clock };
+          S.snooze = { id: med.id, due: S.clock + 30, attempt: C.attempt + 1 };
+          feed('info', `${PE} hasn't taken the ${med.en} yet${why}. Reminder at ${fmtTime(S.snooze.due)}`);
+        }
+      }
+    }
+    if (out.mood === 'low' || out.mood === 'ok' || out.mood === 'good') C.mood = C.mood === 'low' ? 'low' : out.mood;
+    const sh = out.share_with_family;
+    if (sh && typeof sh.message_en === 'string' && sh.message_en.trim() && !C.shared) {
+      C.shared = true;
+      const low = C.mood === 'low';
+      if (low) S.stats.lowAlerts++;
+      alertFamily('amber', low ? `${PE} is feeling low today` : `${PE} wants you to know something`, `${sh.message_en.trim()} (${He} agreed to share this.)`, { type: low ? 'low' : 'share' });
+    }
+    const rq = out.request;
+    if (rq && typeof rq.summary_en === 'string' && rq.summary_en.trim()) {
+      const type = rq.type === 'doctor' ? 'doctor' : (rq.type === 'grocery' || rq.type === 'medicine_refill' ? 'grocery' : 'other');
+      const key = type + ': ' + rq.summary_en.trim();
+      C.requests = C.requests || [];
+      if (!C.requests.includes(key)) {
+        C.requests.push(key);
+        const title = type === 'doctor' ? `Doctor's appointment for ${PE}` : (rq.type === 'medicine_refill' ? `Medicine refill for ${PE}` : (type === 'grocery' ? `Grocery order for ${PE}` : `Request from ${PE}`));
+        const whenEn = typeof rq.when_en === 'string' && rq.when_en ? rq.when_en : null;
+        request(type, title, cap(rq.summary_en.trim()) + (whenEn ? ', ' + whenEn : ''), { whenEn });
+        if (rq.type === 'medicine_refill' && med && S.meds[med.id].status !== 'taken') {
+          S.meds[med.id] = { status: 'out', at: S.clock };
+          if (S.snooze && S.snooze.id === med.id) S.snooze = null;
+        }
+      }
+    }
+    if (typeof out.health_note === 'string' && out.health_note.trim()) {
+      const en = out.health_note.trim();
+      if (!S.memory.some((m) => m.en === en)) S.memory = [{ en, when: 'today' }].concat(S.memory).slice(0, 4);
+    }
+    io.update();
+  }
+
+  function silence() {
+    if (!C) return;
+    C.silences++;
+    if (C.step === 'emg_ask') return run(ambulance());          // no answer in an emergency: call for help
+    if (C.step === 'crisis_ask') return run(ask('crisis_ask', `${PH}, मैं यहीं हूँ। क्या टेली-मानस से जोड़ दूँ?`, `I'm right here, ${PE}. Shall I connect you to Tele-MANAS?`, YN));
+    if (C.silences < 2) {
+      const last = C.lastAsk || { hi: '', en: '' };
+      return run(ask(C.step || 'chat', `${PH}, आप सुन ${g('रहे', 'रही')} हैं? ${last.hi}`.trim(), `${PE}, can you hear me? ${last.en}`.trim(), C.buttons));
+    }
+    let bye = ['लगता है आप अभी व्यस्त हैं। जब मन करे, मुझे फ़ोन कर लीजिए।', "Seems you're busy right now. Call me whenever you like."];
+    if (C.kind === 'emg_check') {
+      alertFamily('red', `${PE} isn't answering after feeling unwell`, `${NBE} (neighbour) has been asked to check on ${him} right away.`, { type: 'noanswer' });
+      feed('alert', `${NBE} asked to check on ${PE}`);
+      bye = [`${PH}, आपकी आवाज़ नहीं आ रही। मैंने ${NBI} को आपके पास आने को बोल दिया है।`, `I can't hear you, ${PE}. I've asked ${NBE} to come and check on you.`];
+    } else if (C.kind === 'med' && !['taken', 'missed', 'out'].includes(S.meds[C.med.id].status)) {
+      S.snooze = { id: C.med.id, due: S.clock + 10, attempt: C.attempt };
+      feed('warn', `${PE} went quiet on the ${C.med.en} call. Trying again at ${fmtTime(S.snooze.due)}`);
+      bye = ['लगता है आप अभी व्यस्त हैं। मैं दस मिनट में फिर फ़ोन करूँगी।', "Seems you're busy right now. I'll call again in ten minutes."];
+    } else if (C.kind === 'scale') {
+      bye = ['लगता है आप अभी व्यस्त हैं। ये सवाल हम फिर कभी कर लेंगे।', "Seems you're busy right now. We'll do these questions another time."];
+    }
+    io.update();
+    return run(finish(bye[0], bye[1]));
+  }
+
+  function otherIntent(T) {
+    const q = pick(T, [LOW, DOCTOR, MANGWA, NEED, BHAJAN, PAIN, PROBLEM]);
+    if (has(q, LOW)) return () => lowStart(q);
+    if (has(q, DOCTOR)) return () => docStart(q);
+    if (isGrocery(q)) return () => grocStart(q);
+    if (has(q, BHAJAN)) return () => playBhajan();
+    const hr = complaint(q);
+    if (hr) return () => offerDoctor(hr);
+    if (has(q, PROBLEM)) return () => problemStart();
+    return null;
+  }
+  function offerDoctor(hr) {
+    remember(hr); C.lastHealth = hr;
+    return ask('offer_doctor', `ओह, ${hr.hi}... अपना ध्यान रखिए। क्या डॉक्टर को दिखाने का इंतज़ाम कर दूँ?`, `Oh, ${hr.en}... please take care. Shall I arrange a doctor's visit?`, YN);
+  }
+  function problemStart() {
+    C.chatted = true;
+    return ask('problem_listen', `आपको क्या परेशानी है, ${PH}? मुझे खुलकर बताइए, मैं सुन रही हूँ।`, `What's troubling you, ${PE}? Tell me openly, I'm listening.`);
+  }
+  function isGrocery(q) { return !!(has(q, MANGWA) || ((itemsFrom(q).length || has(q, GOODS)) && has(q, NEED))); }
+  function complaint(q) {
+    if (has(q, FINE) && !has(q, NO)) return null;           // "ab theek hai" is good news, not a complaint
+    for (const [L, info, needsPain] of BODY) if (has(q, L) && (!needsPain || has(q, PAIN))) return info;
+    if (has(q, PAIN)) return (C && C.memRef) ? C.memRef : GENERIC_PAIN;
+    return null;
+  }
+  function resume() {
+    if (!C) return;
+    if (C.returnToMed && C.med && !['taken', 'missed', 'out'].includes(S.meds[C.med.id].status)) {
+      C.returnToMed = false;
+      return ask('med_ask', `और हाँ, ${C.med.hi} ले ली?`, `And have you taken your ${C.med.en}?`, YN);
+    }
+    const R = [['और बताइए, आज का दिन कैसा जा रहा है?', 'Tell me, how is your day going?'],
+      [`और कोई बात, ${PH}? मैं सुन रही हूँ।`, `Anything else on your mind, ${PE}? I'm listening.`],
+      ['और बताइए, मन कैसा है आज?', 'Tell me, how are you feeling today?']];
+    C.resumes = C.resumes || 0;
+    const r = R[C.resumes++ % R.length];
+    return ask('chat', r[0], r[1]);
+  }
+
+  // ----- each step of the conversation -----
+  const H = {
+    async med_ask(T, raw) {
+      const q = pick(T, [YES_MED, LATER, NO, FINISHED, FORGOT]);
+      const yes = !!has(q, YES_MED), notYet = !!(has(q, LATER) || has(q, NO) || has(q, FINISHED) || has(q, FORGOT));
+      if (yes && notYet) return ask('med_confirm', 'मतलब दवा ले ली, सही?', 'So you have taken it, right?', YN);
+      if (yes) return medTaken();
+      if (notYet) return medLater(q);
+      const o = otherIntent(T);
+      if (o) { C.returnToMed = true; return o(); }
+      if (String(raw || '').trim().split(/\s+/).length >= 3) {
+        return ask('med_ask', `अच्छा जी। और बताइए, ${C.med.hi} ले ली?`, `I see. And tell me, have you taken your ${C.med.en}?`, YN);
+      }
+      return medUnclear();
+    },
+    async med_confirm(T) {
+      const q = pick(T, [NO, LATER, FINISHED, FORGOT, YES_MED, YES]);
+      if (has(q, NO) || has(q, LATER) || has(q, FINISHED) || has(q, FORGOT)) return medLater(q);
+      if (has(q, YES_MED) || has(q, YES)) return medTaken();
+      return medUnclear();
+    },
+    async med_why(T) {
+      const q = pick(T, [FINISHED, FORGOT, PAIN, LOW, PROBLEM]);
+      if (has(q, FINISHED)) return refill();
+      if (has(q, FORGOT)) return afterMed('कोई बात नहीं, ऐसा हो जाता है। अभी ले लीजिए, मैं आधे घंटे में फिर पूछूँगी।', "That's okay, it happens. Please take it now; I'll check again in half an hour.");
+      const hr = complaint(q);
+      if (hr) return offerDoctor(hr);
+      if (has(q, LOW)) return lowStart(q);
+      if (has(q, PROBLEM)) return problemStart();
+      return afterMed('ठीक है। आधे घंटे में फिर याद दिला दूँगी।', "Okay. I'll remind you again in half an hour.");
+    },
+    async problem_listen(T, raw) {
+      C.concern = raw;
+      const hr = complaint(T[0]);
+      if (hr) return offerDoctor(hr);
+      if (has(T[0], LOW)) return H.low_listen(T, raw);
+      if (!(await say(`समझ गई, ${PH}। यह सच में चिंता की बात है, और अच्छा किया कि आपने मुझे बताया।`, "I understand. That really is worrying, and I'm glad you told me."))) return;
+      return ask('problem_consent', `क्या मैं ${CHI} को बता दूँ, ताकि ${gc('वह', 'वह')} आपसे इस बारे में बात करे?`, `Shall I tell ${CHE}, so ${gc('he', 'she')} can talk to you about it?`, YN);
+    },
+    async problem_consent(T) {
+      const q = pick(T, [NO, YES]);
+      if (has(q, YES) && !has(q, NO)) {
+        alertFamily('amber', `${PE} has a worry to talk about`, `${He} said: “${C.concern}”. (${He} agreed to share this.)`, { type: 'share' });
+        io.update();
+        if (await say(`ठीक है, मैंने ${CHI} को बता दिया है। ${gc('वह', 'वह')} आपसे ज़रूर बात ${gc('करेगा', 'करेगी')}।`, `Done, I've told ${CHE}. ${gc('He', 'She')}'ll definitely talk to you.`)) return resume();
+        return;
+      }
+      feed('info', `${PE} chose to keep a worry private`);
+      if (await say('ठीक है, यह बात हमारे बीच ही रहेगी।', 'Okay, this stays between us.')) return resume();
+    },
+    async chat(T, raw) {
+      const q = pick(T, [END, LOW, DOCTOR, MANGWA, NEED, BHAJAN, PAIN, PROBLEM, POSITIVE, FAMILY, NOSTALGIA]);
+      C.chatted = true;
+      if (has(q, END) || BARE_END.includes(q.trim())) { const c = closeLine(); return finish(c[0], c[1]); }
+      if (has(q, LOW)) return lowStart(q);
+      if (has(q, DOCTOR)) return docStart(q);
+      if (isGrocery(q)) return grocStart(q);
+      if (has(q, BHAJAN)) return playBhajan();
+      const hr = complaint(q);
+      if (hr) return offerDoctor(hr);
+      if (has(q, PROBLEM)) return problemStart();
+      if (C.turns >= 7 && !C.wrapAsked) {
+        C.wrapAsked = true;
+        return ask('wrap', `${PH}, आपसे बात करके बहुत अच्छा लगा। अब आप आराम करेंगे, या थोड़ी और बातें करें?`, `It's been lovely talking, ${PE}. Would you like to rest now, or chat a little more?`,
+          [{ label: 'और बातें', value: 'और बातें करते हैं' }, { label: 'आराम', value: g('अब आराम करूँगा', 'अब आराम करूँगी') }]);
+      }
+      let r, follow = 'sometimes';
+      if (has(q, POSITIVE) && !has(q, NO)) {
+        C.pos = C.pos || 0;
+        r = [['यह सुनकर अच्छा लगा!', 'Glad to hear that!'], ['वाह, बढ़िया!', 'Oh, lovely!'], ['अच्छी बात है।', "That's good."]][C.pos++ % 3];
+        follow = 'always';                                   // a short happy answer needs a next question, or the talk stalls
+        if (!C.mood) C.mood = 'good';
+      }
+      else if (has(q, FAMILY)) { r = ['वाह! उनकी बातें सुनाइए, मुझे बहुत अच्छा लगता है।', 'How lovely! Tell me about them.']; follow = 'never'; }
+      else if (has(q, NOSTALGIA)) { r = ['कितनी सुंदर याद है। उन दिनों की और बातें बताइए।', 'What a lovely memory. Tell me more about those days.']; follow = 'never'; }
+      else r = [['अच्छा... और बताइए।', 'I see... tell me more.'], [`मैं सुन रही हूँ, ${PH}।`, "I'm listening."], ['हम्म, फिर क्या हुआ?', 'Hmm, and then?']][rot++ % 3];
+      const f = follow === 'always' || (follow === 'sometimes' && C.turns % 2 === 1) ? nextFollow() : null;
+      return ask('chat', r[0] + (f ? ' ' + f[0] : ''), r[1] + (f ? ' ' + f[1] : ''));
+    },
+    async wrap(T, raw) {
+      const q = pick(T, [MORE, REST, END, NO, YES]);
+      const more = has(q, MORE) || (has(q, NO) && !has(q, REST) && !has(q, END));
+      if (more) {
+        const f = nextFollow() || ['और बताइए, क्या चल रहा है?', "Tell me, what's going on?"];
+        return ask('chat', `ज़रूर, ${PH}! ${f[0]}`, `Of course, ${PE}! ${f[1]}`);
+      }
+      if (has(q, REST) || has(q, END) || has(q, YES) || BARE_END.includes(q.trim())) { const c = closeLine(); return finish(c[0], c[1]); }
+      return H.chat(T, raw);                                   // he just kept talking: keep listening
+    },
+    async bhajan_fb(T, raw) {
+      const q = pick(T, [END, NO, POSITIVE, YES]);
+      if (has(q, END)) { const c = closeLine(); return finish(c[0], c[1]); }
+      const f = nextFollow();
+      if (has(q, NO)) return ask('chat', 'कोई बात नहीं, अगली बार कोई दूसरा भजन सुनाऊँगी।' + (f ? ' ' + f[0] : ''), "No problem, next time I'll play a different one." + (f ? ' ' + f[1] : ''));
+      if (has(q, POSITIVE) || has(q, YES)) {
+        if (C.mood !== 'low') C.mood = 'good';
+        return ask('chat', 'मुझे भी अच्छा लगा कि आपको पसंद आया।' + (f ? ' ' + f[0] : ''), "I'm so glad you liked it." + (f ? ' ' + f[1] : ''));
+      }
+      return H.chat(T, raw);
+    },
+    async offer_doctor(T) {
+      const q = pick(T, [NO, YES]);
+      if (has(q, YES) && !has(q, NO)) {
+        C.doc = { reason: C.lastHealth };
+        return ask('doc_time', 'ठीक है। कब जाना ठीक रहेगा? कल सुबह या कल शाम?', 'Okay. When suits you: tomorrow morning or tomorrow evening?', WHEN_BTNS);
+      }
+      if (await say('ठीक है। अगर तकलीफ़ बढ़े तो मुझे ज़रूर बताइएगा।', 'Okay. Do tell me if it gets worse.')) return resume();
+    },
+    async low_listen(T) {
+      const q = pick(T, [FAMILY]);
+      const r = has(q, FAMILY)
+        ? ['लगता है आपको अपनों की बहुत याद आ रही है। यह बिल्कुल स्वाभाविक है।', "It sounds like you're missing your family a lot. That's completely natural."]
+        : [`समझ सकती हूँ, ${PH}। ऐसा लगना स्वाभाविक है, और आप ${g('अकेले', 'अकेली')} नहीं हैं।`, "I understand. It's natural to feel this way, and you're not alone."];
+      if (!(await say(r[0], r[1]))) return;
+      return ask('low_consent', `क्या मैं ${CHI} को बोल दूँ कि आज आपको फ़ोन करे?`, `Shall I ask ${CHE} to call you today?`, YN);
+    },
+    async low_consent(T) {
+      const q = pick(T, [NO, YES]);
+      const yes = has(q, YES) && !has(q, NO);
+      if (yes) {
+        S.stats.lowAlerts++;
+        alertFamily('amber', `${PE} is feeling lonely today`, `${He} would love a call from you. (${He} agreed to share this.)`, { type: 'low' });
+        io.update();
+        return ask('offer_bhajan', `ठीक है, मैंने ${CHI} को संदेश भेज दिया है। तब तक एक भजन सुनाऊँ?`, `Done, I've messaged ${CHE}. Shall I play a bhajan meanwhile?`, YN);
+      }
+      if (has(q, NO) || C.misheard >= 1) {
+        feed('info', `${PE} chose to keep today's feelings private`);
+        return ask('offer_bhajan', 'ठीक है, यह बात हमारे बीच ही रहेगी। एक भजन सुनाऊँ?', 'Okay, this stays between us. Shall I play a bhajan?', YN);
+      }
+      C.misheard++;
+      return ask('low_consent', `बस "हाँ" या "नहीं" बोलिए। ${CHI} को बताऊँ?`, `Just say yes or no. Shall I tell ${CHE}?`, YN);
+    },
+    async offer_bhajan(T, raw) {
+      const q = pick(T, [NO, YES]);
+      if (has(q, YES) && !has(q, NO)) return playBhajan();
+      if (!has(q, NO)) return H.chat(T, raw);              // he's telling me something else: listen to that
+      if (await say('ठीक है।', 'Okay.')) return resume();
+    },
+    async doc_reason(T, raw) {
+      C.doc.reason = reasonFrom(T[0]) || { hi: raw, obl: 'इस तकलीफ़', en: '“' + raw + '”' };
+      return ask('doc_time', 'ठीक है। कब जाना ठीक रहेगा? कल सुबह या कल शाम?', 'Okay. When suits you: tomorrow morning or tomorrow evening?', WHEN_BTNS);
+    },
+    async doc_time(T) {
+      const w = whenFrom(T[0]);
+      const r = C.doc.reason || GENERIC_PAIN;
+      request('doctor', `Doctor's appointment for ${PE}`, cap(r.en) + ', ' + w.en, { reason: r, when: w });
+      io.update();
+      if (!(await say(`ठीक है। ${w.hi}, ${r.obl} के लिए डॉक्टर का अपॉइंटमेंट माँग लिया है। ${CHI} पक्का ${gc('करेगा', 'करेगी')}, फिर मैं आपको बता दूँगी।`, `Okay. I've asked for a doctor's appointment, ${w.en}, for ${r.en}. ${CHE} will confirm it, then I'll let you know.`))) return;
+      return resume();
+    },
+    async groc_items(T, raw) {
+      const items = itemsFrom(pick(T, [ITEM_ALL]));
+      return placeGrocery(items.length ? items : [{ hi: raw, en: '“' + raw + '”' }]);
+    },
+    async emg_ask(T) {
+      const q = pick(T, [NO, MILD, YES, CALL_NOW, EMERGENCY]);
+      const yes = has(q, YES) || has(q, CALL_NOW), no = has(q, NO), mild = has(q, MILD);
+      if (yes && !no && !mild) return ambulance();
+      if (no || mild) return emgMild();
+      if (anyHas(T, EMERGENCY)) return ambulance();
+      C.emg.tries++;
+      if (C.emg.tries >= 2) return ambulance();
+      return ask('emg_ask', `${PH}, क्या एम्बुलेंस बुलाऊँ? बस "हाँ" या "नहीं" बोलिए।`, 'Shall I call an ambulance? Just say yes or no.', YN);
+    },
+    async emg_check(T, raw) {
+      const q = pick(T, [FINE, NO]);
+      if (has(q, FINE) && !has(q, NO)) {
+        const a = S.alerts.find((x) => x.id === C.alertId);
+        if (a) a.status = 'handled';
+        feed('ok', `${PE} says ${he}'s feeling better now`);
+        io.update();
+        return finish(`यह सुनकर तसल्ली हुई। मैं ${CHI} को बता देती हूँ कि आप ठीक हैं।`, `That's a relief. I'll let ${CHE} know you're fine.`);
+      }
+      return emergency(raw);
+    },
+    async crisis_ask(T) {
+      const q = pick(T, [NO, YES]);
+      if (has(q, YES) && !has(q, NO)) {
+        feed('alert', `${PE} connected to Tele-MANAS 14416 (demo)`);
+        io.update();
+        if (!(await say('ठीक है, टेली-मानस से जोड़ रही हूँ। तब तक मैं आपके साथ हूँ।', "Connecting you to Tele-MANAS now. I'm with you till then."))) return;
+        const my = C;
+        await io.overlay('14416', 'टेली-मानस से जोड़ रही हूँ', 'Connecting to Tele-MANAS 14416 (demo, no real call)');
+        if (C === my) return finish();
+        return;
+      }
+      return ask('chat', `ठीक है। मैं यहीं हूँ, आपसे बात करती रहूँगी। ${CHI} भी जल्दी ही आपको फ़ोन ${gc('करेगा', 'करेगी')}। बताइए, मन में क्या चल रहा है?`, `Okay. I'm right here and will keep talking with you. ${CHE} will call you very soon. Tell me, what's on your mind?`);
+    },
+    async scale_q(T) {
+      let v = 0;
+      for (const t of T) { v = scaleValue(t); if (v) break; }
+      if (!v) {
+        C.misheard++;
+        if (C.misheard >= 3) return finish('कोई बात नहीं, हम बाद में बात करेंगे।', "No problem, we'll do this later.");
+        return ask('scale_q', 'बस बताइए: कभी नहीं, कभी-कभी, या अक्सर?', 'Just say: hardly ever, sometimes, or often?', SCALE_BTNS);
+      }
+      C.answers.push(v); C.misheard = 0;
+      const Q = scaleQuestions();
+      if (C.answers.length < 3) return ask('scale_q', Q[C.answers.length][0], Q[C.answers.length][1], SCALE_BTNS);
+      const score = C.answers.reduce((a, b) => a + b, 0);
+      const first = S.lonely[0];
+      S.lonely.push({ label: 'Today', score, at: S.clock });
+      feed(score >= 6 ? 'warn' : 'ok', `Monthly loneliness check: ${score} out of 9 (${score >= 6 ? 'lonely' : 'not lonely'}). It was ${first.score} when ${he} joined.`);
+      io.update();
+      if (score >= 6) return finish(`धन्यवाद, ${PH}, आपने दिल से बताया। जब भी मन करे, मुझसे बात कर लीजिए। मैं हमेशा यहीं हूँ।`, `Thank you for telling me honestly, ${PE}. Talk to me whenever you like. I'm always here.`);
+      return finish(`धन्यवाद, ${PH}। आपसे बात करके बहुत अच्छा लगा।`, `Thank you, ${PE}. It was lovely talking with you.`);
+    },
+  };
+
+  // ----- medicine -----
+  async function medTaken() {
+    const med = C.med;
+    S.meds[med.id] = { status: 'taken', at: S.clock };
+    if (S.snooze && S.snooze.id === med.id) S.snooze = null;
+    feed('ok', `${PE} took ${his} ${med.en}`);
+    io.update();
+    C.returnToMed = false; C.chatted = true;
+    if (!(await say(`बहुत बढ़िया! मैंने ${CHI} को बता दिया।`, `Wonderful! I've let ${CHE} know.`))) return;
+    const m = !S.memAsked && S.memory.find((x) => x.obl);
+    if (m) {
+      S.memAsked = true; C.memRef = m;
+      const q = memLine(m);
+      return ask('chat', q[0], q[1]);
+    }
+    if (S.clock % 1440 < 12 * 60) { C.asked = ['रात को नींद ठीक आई?']; return ask('chat', 'रात को नींद ठीक आई?', 'Did you sleep well last night?'); }
+    return ask('chat', 'आज का दिन कैसा रहा?', 'How was your day?');
+  }
+  async function medLater(q) {
+    const med = C.med;
+    q = q || '';
+    if (has(q, FINISHED)) return refill();
+    if (C.attempt >= 2) {
+      S.meds[med.id] = { status: 'missed', at: S.clock }; S.snooze = null;
+      alertFamily('amber', `${PE} hasn't taken ${his} ${med.en}`, `Reminded twice since ${fmtTime(med.time)}. Please give ${him} a call.`, { type: 'med' });
+      io.update();
+      return finish(`ठीक है, ${PH}। मैं ${CHI} को बता देती हूँ, ${gc('वह आपसे बात कर लेगा', 'वह आपसे बात कर लेगी')}।`, `Okay, ${PE}. I'll let ${CHE} know; ${gc('he', 'she')}'ll talk to you.`);
+    }
+    S.meds[med.id] = { status: 'snoozed', at: S.clock };
+    S.snooze = { id: med.id, due: S.clock + 30, attempt: C.attempt + 1 };
+    feed('info', `${PE} hasn't taken the ${med.en} yet. Reminder at ${fmtTime(S.snooze.due)}`);
+    io.update();
+    if (has(q, FORGOT)) return afterMed('कोई बात नहीं, ऐसा हो जाता है। अभी ले लीजिए, मैं आधे घंटे में फिर पूछूँगी।', "That's okay, it happens. Please take it now; I'll check again in half an hour.");
+    if (has(q, LATER)) return afterMed('ठीक है, थोड़ी देर में ले लीजिएगा। आधे घंटे में फिर याद दिला दूँगी।', "Okay, take it in a little while. I'll remind you again in half an hour.");
+    return ask('med_why', `कोई बात नहीं, ${PH}। दवा ख़त्म हो गई है, या बस याद नहीं रहा?`, `No problem, ${PE}. Has the medicine run out, or did it just slip your mind?`, [{ label: 'ख़त्म हो गई', value: 'दवा ख़त्म हो गई' }, { label: 'याद नहीं रहा', value: 'याद नहीं रहा' }]);
+  }
+  async function afterMed(hi, en) {
+    if (!(await say(hi, en))) return;
+    return ask('chat', 'तब तक बताइए, आज मन कैसा है?', 'Meanwhile, tell me, how are you feeling today?');
+  }
+  async function refill() {
+    const med = C.med;
+    S.meds[med.id] = { status: 'out', at: S.clock };
+    if (S.snooze && S.snooze.id === med.id) S.snooze = null;
+    request('grocery', `Medicine refill for ${PE}`, `${cap(med.en)} has run out`, { items: [{ hi: med.hi, en: med.en + ' refill' }] });
+    io.update();
+    return afterMed(`अरे, दवा ख़त्म हो गई? मैंने ${CHI} को दवा मँगवाने के लिए बोल दिया है।`, `Oh, it has run out? I've asked ${CHE} to order more.`);
+  }
+  async function medUnclear() {
+    C.misheard++;
+    if (C.misheard < 2) return ask('med_ask', 'माफ़ कीजिए, ठीक से सुनाई नहीं दिया। बस "हाँ" या "नहीं" बोलिए।', "Sorry, I couldn't catch that. Just say yes or no.", YN);
+    const med = C.med;
+    S.meds[med.id] = { status: 'unclear', at: S.clock };
+    alertFamily('amber', `Couldn't understand ${PE}'s answer about the ${med.en}`, `Please call ${him} to check.`, { type: 'unclear' });
+    io.update();
+    return finish(`कोई बात नहीं। मैं ${CHI} को बोल देती हूँ कि आपसे पूछ ले।`, `That's okay. I'll ask ${CHE} to check with you.`);
+  }
+
+  // ----- feeling low -----
+  async function lowStart(q) {
+    C.mood = 'low'; C.chatted = true;
+    if (q && has(q, FAMILY)) return H.low_listen([q]);
+    return ask('low_listen', `मैं हूँ ना, ${PH}। आप मुझसे दिल की बात कह ${g('सकते', 'सकती')} हैं। क्या हुआ?`, `I'm here, ${PE}. You can tell me what's on your mind. What happened?`);
+  }
+  async function playBhajan() {
+    if (!(await say('यह लीजिए, आपके लिए एक भजन।', "Here's a bhajan for you."))) return;
+    const my = C;
+    await io.tune(9);
+    if (C !== my) return;
+    if (C.mood !== 'low') C.mood = C.mood || 'good';
+    if (C.returnToMed) return resume();
+    return ask('bhajan_fb', `कैसा लगा, ${PH}?`, `Did you like it, ${PE}?`);
+  }
+
+  // ----- errands -----
+  function docStart(q) {
+    const reason = reasonFrom(q) || C.lastHealth || null;
+    C.doc = { reason };
+    if (!reason) return ask('doc_reason', 'ज़रूर। किस तकलीफ़ के लिए दिखाना है?', "Of course. What's troubling you?");
+    return ask('doc_time', 'ठीक है। कब जाना ठीक रहेगा? कल सुबह या कल शाम?', 'Okay. When suits you: tomorrow morning or tomorrow evening?', WHEN_BTNS);
+  }
+  function grocStart(q) {
+    const items = itemsFrom(q);
+    if (!items.length) return ask('groc_items', 'ज़रूर। क्या-क्या मँगवाना है?', 'Of course. What do you need?');
+    return placeGrocery(items);
+  }
+  async function placeGrocery(items) {
+    request('grocery', `Grocery order for ${PE}`, items.map((i) => i.en).join(', '), { items });
+    io.update();
+    if (!(await say(`ठीक है, ${joinHi(items.map((i) => i.hi))}। ऑर्डर तैयार है। ${CHI} मंज़ूरी ${gc('देगा', 'देगी')}, फिर सामान घर आ जाएगा।`, `Okay: ${items.map((i) => i.en).join(', ')}. The order is ready. Once ${CHE} approves it, it will be delivered.`))) return;
+    return resume();
+  }
+
+  // ----- emergencies -----
+  async function emergency(raw) {
+    C.chatted = true;
+    const a = alertFamily('red', `Emergency: ${PE} needs help`, `${He} said: “${raw}”. ${NBE} (neighbour) has been alerted too.`, { type: 'emergency' });
+    feed('alert', `${NBE} (neighbour) alerted to check on ${PE}`);
+    C.emg = { alert: a, quote: raw, tries: 0 };
+    io.update();
+    return ask('emg_ask', `घबराइए मत, ${PH}। मैंने ${CHI} और ${NBI} को ख़बर कर दी है। क्या एम्बुलेंस बुलाऊँ?`, `Don't worry, ${PE}. I've alerted ${CHE} and ${NBE}. Shall I call an ambulance?`, YN);
+  }
+  // The red SOS key: help starts before a single word is spoken.
+  async function sosStart() {
+    const a = alertFamily('red', `SOS: ${PE} pressed the help button`, `${NBE} (neighbour) has been alerted too.`, { type: 'emergency' });
+    feed('alert', `${NBE} (neighbour) alerted to check on ${PE}`);
+    C.emg = { alert: a, quote: '', sos: true, tries: 0 };
+    io.update();
+    return ask('emg_ask', `${PH}, मैं यहीं हूँ। मैंने ${CHI} और ${NBI} को ख़बर कर दी है। क्या एम्बुलेंस बुलाऊँ?`, `I'm here, ${PE}. I've alerted ${CHE} and ${NBE}. Shall I call an ambulance?`, YN);
+  }
+  async function ambulance() {
+    if (C && C.emg && C.emg.alert) { C.emg.alert.level = 'red'; C.emg.alert.detail += ' Ambulance 108 called (demo).'; }
+    feed('alert', `Ambulance 108 called for ${PE} (demo, no real call)`);
+    io.update();
+    if (!(await say('मैं 108 पर एम्बुलेंस बुला रही हूँ। मैं आपके साथ हूँ, फ़ोन पर बने रहिए।', "I'm calling 108 for an ambulance. I'm with you, stay on the line."))) return;
+    const my = C;
+    await io.overlay('108', 'एम्बुलेंस को फ़ोन जा रहा है', 'Calling ambulance 108 (demo, no real call)');
+    if (C === my) return finish();
+  }
+  async function emgMild() {
+    const a = C.emg.alert;
+    a.level = 'amber';
+    a.title = `${PE} felt unwell but says it's mild`;
+    a.detail = (C.emg.sos ? `${He} pressed SOS, then said it isn't serious.` : `${He} said: “${C.emg.quote}”.`) + ` No ambulance wanted. I'll check on ${him} again in 10 minutes.`;
+    S.recheck = { due: S.clock + 10, alertId: a.id };
+    feed('warn', `${PE} says it's mild, no ambulance. Re-check at ${fmtTime(S.recheck.due)}`);
+    io.update();
+    return finish('ठीक है। आराम से बैठ जाइए। मैं दस मिनट में फिर पूछूँगी। तकलीफ़ बढ़े तो लाल SOS बटन दबा दीजिए।', "Okay. Please sit down and rest. I'll check again in ten minutes. If it gets worse, press the red SOS button.");
+  }
+  async function crisis() {
+    C.chatted = true; C.mood = 'low';
+    alertFamily('red', `${PE} said something very worrying`, `${He} talked about not wanting to live. Please call ${him} now. Tele-MANAS, the free 24×7 mental-health helpline, is 14416.`, { type: 'crisis' });
+    io.update();
+    if (!(await say(`${PH}, आपने मुझसे यह बात कही, अच्छा किया। आप ${g('अकेले', 'अकेली')} नहीं हैं। मैंने ${CHI} को अभी ख़बर कर दी है।`, `Thank you for telling me, ${PE}. You're not alone. I've told ${CHE} right now.`))) return;
+    return ask('crisis_ask', 'क्या मैं आपको टेली-मानस से जोड़ दूँ? वहाँ के लोग ऐसे समय में बात करते हैं और मदद करते हैं। यह मुफ़्त है।', "Shall I connect you to Tele-MANAS? They talk and help at times like this, and it's free.", YN);
+  }
+
+  // ----- monthly loneliness check -----
+  function scaleQuestions() {
+    return [
+      ['आपको कितनी बार लगता है कि आपके साथ कोई नहीं है?', 'How often do you feel that you lack companionship?'],
+      ['कितनी बार लगता है कि आपको सबसे अलग छोड़ दिया गया है?', 'How often do you feel left out?'],
+      [`कितनी बार लगता है कि आप सबसे कट ${g('गए', 'गई')} हैं?`, 'How often do you feel isolated from others?'],
+    ];
+  }
+  async function scaleIntro() {
+    if (!(await say(`नमस्ते ${PH}! आज महीने के तीन छोटे सवाल हैं। हर बार बस बताइए: कभी नहीं, कभी-कभी, या अक्सर।`, `Namaste ${PE}! Three short monthly questions today. Each time, just say: hardly ever, sometimes, or often.`))) return;
+    const Q = scaleQuestions();
+    return ask('scale_q', Q[0][0], Q[0][1], SCALE_BTNS);
+  }
+
+  // ----- calls that were missed, and the family's side -----
+  function missedRing(kind, opts) {
+    opts = opts || {};
+    S.clock += 1;
+    if (kind === 'emg_check') {
+      S.recheck = null;
+      alertFamily('red', `${PE} isn't answering after feeling unwell`, `${NBE} (neighbour) has been asked to check on ${him} right away.`, { type: 'noanswer' });
+      feed('alert', `${NBE} asked to check on ${PE}`);
+      return io.update();
+    }
+    S.missedRow++;
+    feed('warn', `${PE} didn't answer the ${kind === 'med' ? opts.med.en + ' ' : ''}check-in call`);
+    if (kind === 'med') S.snooze = { id: opts.med.id, due: S.clock + 10, attempt: opts.attempt || 1 };
+    if (S.missedRow >= 2) {
+      alertFamily('red', `${PE} hasn't answered 2 check-in calls`, `${NBE} (neighbour) has been asked to check on ${him}.`, { type: 'noanswer' });
+      feed('alert', `${NBE} asked to check on ${PE}`);
+      S.missedRow = 0;
+    }
+    io.update();
+  }
+  function declined(kind, opts) {
+    opts = opts || {};
+    if (kind === 'emg_check') return missedRing(kind, opts);
+    S.clock += 1;
+    feed('info', `${PE} said ${he}'ll talk later`);
+    if (kind === 'med') S.snooze = { id: opts.med.id, due: S.clock + 30, attempt: opts.attempt || 1 };
+    io.update();
+  }
+  function childCallDone(alertId) {
+    const a = S.alerts.find((x) => x.id === alertId);
+    S.clock += 5;
+    if (a) {
+      if (a.type === 'low' && !a.calledBack) S.stats.callbacks++;
+      a.calledBack = true; a.status = 'handled';
+    }
+    feed('ok', a ? `${CHE} called ${PE}, ${S.clock - a.at} min after the alert` : `${CHE} called ${PE}`);
+    io.update();
+  }
+  function childMissed() { feed('warn', `${PE} didn't pick up ${CHE}'s call`); io.update(); }
+  function approve(id) {
+    const r = S.requests.find((x) => x.id === id);
+    if (!r || r.status !== 'pending') return;
+    r.status = 'approved';
+    if (r.type === 'doctor' && r.when && SLOT[r.when.slot]) {
+      const s = SLOT[r.when.slot];
+      feed('ok', `Booked (demo): Dr. Mehta's clinic, ${r.when.en}, ${s.en}`);
+      io.notify(`${CHI} ने डॉक्टर का अपॉइंटमेंट पक्का कर दिया: ${r.when.hi}, ${s.hi}।`, `${CHE} confirmed the doctor's appointment: ${r.when.en}, ${s.en}.`);
+    } else if (r.type === 'doctor') {
+      feed('ok', `Booked (demo): Dr. Mehta's clinic${r.whenEn ? ', ' + r.whenEn : ''}`);
+      io.notify(`${CHI} ने डॉक्टर का अपॉइंटमेंट पक्का कर दिया है।`, `${CHE} confirmed the doctor's appointment.`);
+    } else if (r.type === 'grocery') {
+      feed('ok', `Order placed (demo): ${r.detail}. Arriving by 6 PM.`);
+      io.notify(`${CHI} ने सामान का ऑर्डर पक्का कर दिया। शाम छह बजे तक घर आ जाएगा।`, `${CHE} approved the order. It'll arrive by 6 PM.`);
+    } else {
+      feed('ok', `Done (demo): ${r.detail}`);
+      io.notify(`${CHI} ने आपकी बात का इंतज़ाम कर दिया है।`, `${CHE} has taken care of it.`);
+    }
+    io.update();
+  }
+  function decline(id) {
+    const r = S.requests.find((x) => x.id === id);
+    if (!r || r.status !== 'pending') return;
+    r.status = 'declined';
+    feed('info', `${CHE} put the ${r.type === 'doctor' ? 'appointment' : 'order'} on hold`);
+    io.notify(`${CHI} इस बारे में आपसे ख़ुद बात ${gc('करेगा', 'करेगी')}।`, `${CHE} will talk to you about it.`);
+    io.update();
+  }
+  function handled(id) {
+    const a = S.alerts.find((x) => x.id === id);
+    if (a && a.status === 'open') { a.status = 'handled'; feed('ok', 'Marked handled: ' + a.title); }
+    io.update();
+  }
+  function endCall() { const my = C; if (my) closeCall(my); }
+  function nextMed() {
+    const m = CONFIG.meds.find((x) => ['pending', 'snoozed'].includes(S.meds[x.id].status));
+    if (!m) return null;
+    if (S.clock < m.time) S.clock = m.time;
+    const attempt = S.snooze && S.snooze.id === m.id ? S.snooze.attempt : 1;
+    return { med: m, attempt };
+  }
+  function advance(min) {
+    S.clock += min;
+    if (S.recheck && S.recheck.due <= S.clock) return { kind: 'emg_check', alertId: S.recheck.alertId };
+    if (S.snooze && S.snooze.due <= S.clock) {
+      const med = CONFIG.meds.find((m) => m.id === S.snooze.id);
+      if (med) return { kind: 'med', med, attempt: S.snooze.attempt };
+    }
+    return null;
+  }
+
+  return { startCall, hear, silence, endCall, missedRing, declined, childCallDone, childMissed, approve, decline, handled, nextMed, advance, live: () => !!C, step: () => (C ? C.step : null), lines: () => (C ? C.lines : []) };
+}
+</script>
+
+<!-- ============================================================
+     PAGE: speech in and out, the phone, the family app.
+     ============================================================ -->
+<script>
+(function () {
+  'use strict';
+  const STORE = 'sannidhya-demo-v' + STATE_VERSION;
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const PHONE_SVG = '<svg viewBox="0 0 24 24" width="58" height="58" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24c1.12.37 2.32.57 3.57.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02l-2.2 2.2z"/></svg>';
+  const HANG_SVG = PHONE_SVG.replace('width="58" height="58"', 'width="34" height="34"');
+  const HEART_SVG = '<svg viewBox="0 0 24 24" width="56" height="56" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-10-9.2C.3 8.6 2.1 4.5 6 4.5c2.2 0 3.6 1.2 4.5 2.5.4.6 1.1.6 1.5 0 .9-1.3 2.3-2.5 4.5-2.5 3.9 0 5.7 4.1 4 7.3C19.5 16.4 12 21 12 21z"/></svg>';
+
+  function load() {
+    try { const j = localStorage.getItem(STORE); if (j) { const s = JSON.parse(j); if (s && s.v === STATE_VERSION) return s; } } catch (e) { /* storage unavailable */ }
+    return freshState(new Date());
+  }
+  function save() { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { /* storage unavailable */ } }
+
+  let S = load();
+  const P = { screen: 'home', ring: null, caption: null, heard: '', interim: '', awaiting: false, listening: false, buttons: [], banner: null, overlay: null, callStart: 0, queued: null, childAlert: null };
+
+  // Browser speech support, checked once.
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+  let rec = null, turn = 0, micBlocked = false, micIssue = '';
+  let aiOn = false;                                  // true when the server has a Gemini key
+
+  // ---------- voice out (Hindi text to speech) ----------
+  const synth = window.speechSynthesis || null;
+  let hiVoice = null;
+  function pickVoice() {
+    if (!synth) return;
+    const hi = (synth.getVoices() || []).filter((v) => /^hi([-_]|$)/i.test(v.lang));
+    hiVoice = hi.find((v) => /swara|kalpana|lekha|heera|female|google/i.test(v.name)) || hi[0] || null;
+    renderStatus();
+  }
+  if (synth) { pickVoice(); synth.onvoiceschanged = pickVoice; }
+  let speakToken = 0, speakDone = null;
+  function speak(hi, en) {
+    P.caption = { hi, en }; renderPhone();
+    const my = ++speakToken;
+    return new Promise((resolve) => {
+      let done = false, timer = null;
+      const finish = () => { if (done) return; done = true; clearTimeout(timer); if (speakDone === finish) speakDone = null; resolve(); };
+      speakDone = finish;
+      if (P.queued) { finish(); return; }            // they already answered: don't make them wait
+      const useVoice = S.voiceOn && synth && hiVoice;
+      const est = Math.max(1200, hi.length * (useVoice ? 80 : 45));
+      timer = setTimeout(finish, useVoice ? est + 2500 : est);
+      if (!useVoice) return;
+      try {
+        synth.cancel();
+        const u = new SpeechSynthesisUtterance(hi);
+        u.voice = hiVoice; u.lang = hiVoice.lang || 'hi-IN'; u.rate = 0.92; u.pitch = 1;
+        u.onend = finish; u.onerror = finish;
+        window.__sannidhyaUtterance = u;          // keeps Chrome from dropping the 'end' event
+        setTimeout(() => { if (my === speakToken) synth.speak(u); else finish(); }, 60);
+      } catch (e) { finish(); }
+    });
+  }
+  function interruptSpeech() { speakToken++; if (synth) synth.cancel(); if (speakDone) speakDone(); }
+
+  // ---------- voice in ----------
+  // Two ways to listen:
+  //  1. AI listening (when the server has a Gemini key): record Papa ji's voice, notice when he has
+  //     finished (elders pause mid-sentence, so we wait for 1.9 s of quiet), and send the recording to
+  //     Gemini, which understands accents and mixed Hindi-English far better than the browser does.
+  //     The browser's recogniser runs alongside only as a helper: a fast safety check and a fallback.
+  //  2. Browser listening (offline): the browser's own Hindi recogniser.
+  let hintRec = null;
+  function listen(buttons) {
+    if (P.screen !== 'call') return;
+    P.buttons = buttons || []; P.awaiting = true; P.interim = '';
+    if (P.queued) { const q = P.queued; P.queued = null; return deliver([q]); }
+    renderPhone();
+    if (aiOn && S.aiListen !== false && Mic.ok !== false) return listenAudio();
+    if (!SR || micBlocked) return;                 // wait for a button or typed words
+    startRec();
+  }
+
+  const Mic = {
+    stream: null, src: null, proc: null, sink: null, ok: null, rate: 48000,
+    active: false, started: false, frames: [], pre: [], calib: [], loud: 0, noise: 0.01, startAt: 0, lastVoice: 0, onEnd: null,
+    async open() {
+      if (this.stream) return true;
+      if (this.ok === false) return false;
+      const c = ac();
+      if (!c || !c.createScriptProcessor || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { this.ok = false; return false; }
+      try {
+        this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+      } catch (e) {
+        this.ok = false;
+        micIssue = e && e.name === 'NotFoundError' ? 'No microphone found' : 'Microphone blocked';
+        renderStatus();
+        return false;
+      }
+      this.rate = c.sampleRate;
+      this.src = c.createMediaStreamSource(this.stream);
+      this.proc = c.createScriptProcessor(4096, 1, 1);
+      this.sink = c.createGain(); this.sink.gain.value = 0;
+      this.proc.onaudioprocess = (e) => this.frame(e.inputBuffer.getChannelData(0));
+      this.src.connect(this.proc); this.proc.connect(this.sink); this.sink.connect(c.destination);
+      this.ok = true;
+      return true;
+    },
+    close() {
+      this.active = false; this.onEnd = null;
+      try { if (this.src) this.src.disconnect(); if (this.proc) this.proc.disconnect(); if (this.sink) this.sink.disconnect(); } catch (e) { /* ignore */ }
+      if (this.stream) this.stream.getTracks().forEach((t) => t.stop());
+      this.stream = this.src = this.proc = this.sink = null;
+      if (this.ok === true) this.ok = null;
+    },
+    begin(onEnd) {
+      Object.assign(this, { active: true, started: false, frames: [], pre: [], calib: [], loud: 0, noise: 0.01, startAt: performance.now(), lastVoice: 0, onEnd });
+    },
+    frame(data) {
+      if (!this.active) return;
+      let sum = 0;
+      for (let i = 0; i < data.length; i++) sum += data[i] * data[i];
+      const rms = Math.sqrt(sum / data.length);
+      const now = performance.now();
+      const chunk = new Float32Array(data);
+      if (!this.started && this.calib.length < 3) { this.calib.push(rms); this.noise = Math.min.apply(null, this.calib); }
+      const thr = Math.max(0.012, Math.min(0.06, this.noise * 3));
+      setLevel(Math.min(1, rms / (thr * 4)));
+      if (!this.started) {
+        this.pre.push(chunk); if (this.pre.length > 5) this.pre.shift();        // keep the start of the first word
+        this.loud = rms > thr ? this.loud + 1 : 0;
+        if (this.loud >= 2) { this.started = true; this.frames = this.pre.slice(); this.lastVoice = now; }
+        else if (now - this.startAt > 9000) this.finish(false);                  // nothing said for 9 seconds
+        return;
+      }
+      this.frames.push(chunk);
+      if (rms > thr * 0.8) this.lastVoice = now;
+      if (now - this.lastVoice > 1900 || now - this.startAt > 25000) this.finish(true);
+    },
+    finish(spoke) {
+      if (!this.active) return;
+      const cb = this.onEnd, frames = this.frames;
+      this.active = false; this.onEnd = null; setLevel(0);
+      if (cb) cb(spoke ? frames : null);
+    },
+  };
+  function setLevel(v) {
+    const el = document.getElementById('lvl');
+    if (el) el.style.transform = 'scaleX(' + Math.max(0.04, v).toFixed(2) + ')';
+  }
+  // 16 kHz mono WAV, the size and format speech models like best.
+  function toWav(frames, rate) {
+    let n = 0;
+    frames.forEach((f) => { n += f.length; });
+    const all = new Float32Array(n);
+    let o = 0;
+    frames.forEach((f) => { all.set(f, o); o += f.length; });
+    const outRate = rate >= 16000 ? 16000 : rate;
+    const ratio = rate / outRate;
+    const len = Math.floor(n / ratio);
+    const pcm = new Int16Array(len);
+    for (let i = 0; i < len; i++) {
+      const a = Math.floor(i * ratio), b = Math.max(a + 1, Math.min(n, Math.floor((i + 1) * ratio)));
+      let s = 0;
+      for (let j = a; j < b; j++) s += all[j];
+      const v = Math.max(-1, Math.min(1, s / (b - a)));
+      pcm[i] = v < 0 ? v * 0x8000 : v * 0x7fff;
+    }
+    const buf = new ArrayBuffer(44 + len * 2);
+    const dv = new DataView(buf);
+    const str = (off, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(off + i, s.charCodeAt(i)); };
+    str(0, 'RIFF'); dv.setUint32(4, 36 + len * 2, true); str(8, 'WAVE'); str(12, 'fmt ');
+    dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+    dv.setUint32(24, outRate, true); dv.setUint32(28, outRate * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+    str(36, 'data'); dv.setUint32(40, len * 2, true);
+    new Int16Array(buf, 44).set(pcm);
+    const bytes = new Uint8Array(buf);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  }
+  // The browser's recogniser as a helper during AI listening (its words are not shown, to avoid confusion).
+  function startHints(token) {
+    const finals = [], confs = [];
+    let interim = '';
+    if (SR && !micBlocked) {
+      try {
+        const r = new SR();
+        r.lang = 'hi-IN'; r.continuous = true; r.interimResults = true; r.maxAlternatives = 3;
+        r.onresult = (e) => {
+          if (token !== turn) return;
+          interim = '';
+          for (let i = e.resultIndex; i < e.results.length; i++) {
+            const res = e.results[i];
+            if (res.isFinal) { finals.push(Array.from(res).map((a) => a.transcript)); if (res[0].confidence > 0) confs.push(res[0].confidence); }
+            else interim += res[0].transcript;
+          }
+        };
+        r.onerror = () => { /* only a helper: the recording still goes to the AI */ };
+        r.start();
+        hintRec = r;
+      } catch (e) { hintRec = null; }
+    }
+    return {
+      stop() { try { if (hintRec) hintRec.stop(); } catch (e) { /* ignore */ } },
+      result() {
+        const out = finals.length ? [0, 1, 2].map((k) => finals.map((f) => f[k] || f[0]).join(' ').trim()) : [];
+        if (!out.length && interim.trim()) out.push(interim.trim());
+        return out.filter((x, i, a) => x && a.indexOf(x) === i);
+      },
+      conf() { return confs.length ? confs.reduce((a, b) => a + b, 0) / confs.length : null; },
+    };
+  }
+  async function listenAudio() {
+    stopRec();
+    const my = ++turn;
+    const opened = await Mic.open();
+    if (my !== turn || !P.awaiting) return;
+    if (!opened) {
+      flash((micIssue || 'Microphone blocked') + '. Tap the buttons or type instead.');
+      if (SR && !micBlocked) startRec(); else renderPhone();
+      return;
+    }
+    P.listening = true; P.aiListening = true; renderPhone();
+    const hints = startHints(my);
+    Mic.begin((frames) => {
+      if (my !== turn) return;
+      P.listening = false; P.aiListening = false;
+      hints.stop();
+      renderPhone();
+      setTimeout(() => {                             // a moment for the helper's last words to arrive
+        if (my !== turn) return;
+        const alts = hints.result();
+        if (!frames || !frames.length) {
+          if (alts.length) return deliver(alts, { confidence: hints.conf() });
+          stopRec(); P.awaiting = false; P.buttons = []; renderPhone();
+          return engine.silence();
+        }
+        deliver(alts, { audio: { mimeType: 'audio/wav', data: toWav(frames, Mic.rate) }, confidence: hints.conf() });
+      }, 450);
+    });
+  }
+  function finishListening() {
+    if (Mic.active) Mic.finish(Mic.started);
+    else if (rec) { try { rec.stop(); } catch (e) { /* ignore */ } }
+  }
+
+  // Browser listening
+  function startRec() {
+    stopRec();
+    const my = ++turn;
+    const finals = [], confs = [];
+    let interim = '', pauseT = null;
+    const r = new SR();
+    rec = r;
+    r.lang = 'hi-IN'; r.continuous = true; r.interimResults = true; r.maxAlternatives = 3;
+    const maxT = setTimeout(() => { try { r.stop(); } catch (e) { /* already stopped */ } }, 16000);
+    r.onresult = (e) => {
+      if (my !== turn) return;
+      interim = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const res = e.results[i];
+        if (res.isFinal) { finals.push(Array.from(res).map((a) => a.transcript)); if (res[0].confidence > 0) confs.push(res[0].confidence); }
+        else interim += res[0].transcript;
+      }
+      P.interim = (finals.map((f) => f[0]).join(' ') + ' ' + interim).trim();
+      renderPhone();
+      clearTimeout(pauseT);                        // elders pause mid-sentence: wait 2.2 s of quiet
+      pauseT = setTimeout(() => { try { r.stop(); } catch (e2) { /* already stopped */ } }, 2200);
+    };
+    r.onerror = (e) => {
+      const why = {
+        'not-allowed': 'Microphone blocked',
+        'service-not-allowed': 'Microphone blocked',
+        'audio-capture': 'No microphone found',
+        'network': 'Speech service unreachable',
+        'language-not-supported': 'Hindi speech not supported here',
+      }[e.error];
+      if (why) { micBlocked = true; micIssue = why; renderStatus(); flash(why + '. Tap the buttons or type instead.'); }
+    };
+    r.onend = () => {
+      clearTimeout(maxT); clearTimeout(pauseT);
+      if (my !== turn) return;
+      turn++; rec = null; P.listening = false;
+      const conf = confs.length ? confs.reduce((a, b) => a + b, 0) / confs.length : undefined;
+      if (finals.length) deliver([0, 1, 2].map((k) => finals.map((f) => f[k] || f[0]).join(' ')), { confidence: conf });
+      else if (interim.trim()) deliver([interim], { confidence: conf });
+      else if (micBlocked) renderPhone();
+      else { P.awaiting = false; P.buttons = []; renderPhone(); engine.silence(); }
+    };
+    try { r.start(); P.listening = true; } catch (e) { P.listening = false; }
+    renderPhone();
+  }
+  function stopRec() {
+    turn++;
+    if (rec) { try { rec.abort(); } catch (e) { /* ignore */ } rec = null; }
+    if (hintRec) { try { hintRec.abort(); } catch (e) { /* ignore */ } hintRec = null; }
+    if (Mic.active) { Mic.active = false; Mic.onEnd = null; setLevel(0); }
+    P.listening = false; P.aiListening = false;
+  }
+  function deliver(alts, meta) {
+    stopRec();
+    P.awaiting = false; P.buttons = []; P.interim = '';
+    renderPhone();
+    engine.hear(alts, meta);
+  }
+
+  // ---------- sounds: ringtone and a short original tune ----------
+  let actx = null, ringIv = null, tuneNodes = [], tuneTimer = null, tuneResolve = null;
+  function ac() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!actx) actx = new AC();
+    if (actx.state === 'suspended') actx.resume();
+    return actx;
+  }
+  function tone(c, f, t, d, v) {
+    const o = c.createOscillator(), gn = c.createGain();
+    o.type = 'sine'; o.frequency.value = f;
+    gn.gain.setValueAtTime(0, t);
+    gn.gain.linearRampToValueAtTime(v, t + 0.02);
+    gn.gain.exponentialRampToValueAtTime(0.001, t + d);
+    o.connect(gn).connect(c.destination);
+    o.start(t); o.stop(t + d + 0.05);
+    return o;
+  }
+  function startRingtone() {
+    stopRingtone();
+    const beep = () => { const c = ac(); if (!c) return; const t = c.currentTime + 0.02; [0, 0.32].forEach((off) => { tone(c, 880, t + off, 0.26, 0.07); tone(c, 1320, t + off, 0.26, 0.03); }); };
+    beep(); ringIv = setInterval(beep, 2000);
+  }
+  function stopRingtone() { clearInterval(ringIv); ringIv = null; }
+  function playTune(sec) {
+    sec = sec || 9;
+    return new Promise((resolve) => {
+      P.tuneOn = true; renderPhone();
+      const c = ac();
+      if (!c) { setTimeout(() => { P.tuneOn = false; renderPhone(); resolve(); }, 1500); return; }
+      tuneResolve = resolve;
+      const t0 = c.currentTime + 0.1;
+      [[130.81, 0.04], [196.0, 0.03]].forEach(([f, v]) => {          // drone on Sa and Pa
+        const o = c.createOscillator(), gn = c.createGain();
+        o.type = 'triangle'; o.frequency.value = f;
+        gn.gain.setValueAtTime(0, t0); gn.gain.linearRampToValueAtTime(v, t0 + 1);
+        gn.gain.setValueAtTime(v, t0 + sec - 1); gn.gain.linearRampToValueAtTime(0, t0 + sec);
+        o.connect(gn).connect(c.destination); o.start(t0); o.stop(t0 + sec + 0.1);
+        tuneNodes.push(o);
+      });
+      const Sa = 261.63, Re = 293.66, Ga = 329.63, Pa = 392.0, Dha = 440.0, Sa2 = 523.25;   // raag Bhupali notes
+      const melody = [[Ga, 1], [Ga, 0.5], [Re, 0.5], [Sa, 1], [Re, 0.5], [Ga, 0.5], [Pa, 1], [Dha, 0.5], [Pa, 0.5], [Ga, 1], [Re, 0.5], [Ga, 0.5], [Pa, 0.5], [Dha, 0.5], [Sa2, 1.5], [Dha, 0.5], [Pa, 1], [Ga, 0.5], [Re, 0.5], [Sa, 2]];
+      let t = t0 + 0.6;
+      for (const [f, b] of melody) {
+        const d = b * 0.42;
+        if (t + d > t0 + sec - 0.3) break;
+        tuneNodes.push(tone(c, f, t, d * 0.95, 0.11));
+        t += d;
+      }
+      tuneTimer = setTimeout(() => { tuneNodes = []; P.tuneOn = false; renderPhone(); const r = tuneResolve; tuneResolve = null; if (r) r(); }, sec * 1000 + 200);
+    });
+  }
+  function stopTune() {
+    clearTimeout(tuneTimer);
+    P.tuneOn = false;
+    tuneNodes.forEach((o) => { try { o.stop(); } catch (e) { /* ignore */ } });
+    tuneNodes = [];
+    if (tuneResolve) { const r = tuneResolve; tuneResolve = null; r(); }
+  }
+  function showOverlay(big, hi, en) {
+    return new Promise((resolve) => {
+      P.overlay = { big, hi, en }; renderPhone();
+      setTimeout(() => { P.overlay = null; renderPhone(); resolve(); }, 4500);
+    });
+  }
+
+  // ---------- what the engine can ask the page to do ----------
+  const io = {
+    say: speak,
+    listen,
+    heard: (text) => { P.heard = text; renderPhone(); },
+    tune: playTune,
+    overlay: showOverlay,
+    end: () => {
+      stopRec(); Mic.close(); stopTune(); if (synth) synth.cancel(); speakToken++;
+      Object.assign(P, { screen: 'home', caption: null, heard: '', interim: '', awaiting: false, buttons: [], overlay: null, callStart: 0, queued: null, thinking: false, tuneOn: false });
+      renderAll();
+    },
+    aiAvailable: () => aiOn,
+    think: (on) => { P.thinking = !!on; renderPhone(); },
+    ai: async (payload) => {
+      const ctl = new AbortController();
+      const t = setTimeout(() => ctl.abort(), 20000);
+      try {
+        const r = await fetch('api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: ctl.signal });
+        if (!r.ok) throw new Error('AI ' + r.status);
+        return await r.json();
+      } finally { clearTimeout(t); }
+    },
+    update: () => renderAll(),
+    notify: (hi, en) => {
+      P.banner = { hi, en }; renderPhone();
+      if (P.screen === 'home' && S.voiceOn) speak(hi, en);
+    },
+  };
+  let engine = createEngine(io, S);
+
+  // ---------- phone calls ----------
+  let ringTimer = null;
+  function ring(who, handlers) {
+    if (P.screen !== 'home') { flash('Papa ji is already on a call.'); return false; }
+    P.screen = 'ring'; P.ring = Object.assign({ who }, handlers); P.banner = null;
+    renderAll(); startRingtone();
+    clearTimeout(ringTimer);
+    ringTimer = setTimeout(() => {
+      if (P.screen !== 'ring') return;
+      stopRingtone();
+      const r = P.ring; P.ring = null; P.screen = 'home'; renderAll();
+      if (r.onMiss) r.onMiss();
+    }, 20000);
+    return true;
+  }
+  function answer() {
+    clearTimeout(ringTimer); stopRingtone();
+    const r = P.ring; if (!r) return;
+    P.ring = null; P.screen = r.who === 'child' ? 'child' : 'call';
+    P.callStart = Date.now(); P.heard = ''; P.caption = null;
+    renderAll();
+    r.onAnswer();
+  }
+  function declineRing() {
+    clearTimeout(ringTimer); stopRingtone();
+    const r = P.ring; P.ring = null; P.screen = 'home'; renderAll();
+    if (r && r.onDecline) r.onDecline();
+  }
+  function ringCare(kind, opts) {
+    ring('care', {
+      onAnswer: () => engine.startCall(kind, opts),
+      onMiss: () => engine.missedRing(kind, opts),
+      onDecline: () => engine.declined(kind, opts),
+    });
+  }
+  function startParentCall(first, extra) {
+    if (P.screen !== 'home') return;
+    ac();
+    Object.assign(P, { screen: 'call', callStart: Date.now(), heard: '', caption: null, banner: null });
+    renderAll();
+    engine.startCall('parent', Object.assign(first ? { first } : {}, extra || {}));
+  }
+  function ringChild(alertId) {
+    P.childAlert = alertId;
+    ring('child', {
+      onAnswer: () => { setTimeout(() => { if (P.screen === 'child') endChildCall(); }, 7000); },
+      onMiss: () => engine.childMissed(alertId),
+      onDecline: () => engine.childMissed(alertId),
+    });
+  }
+  function endChildCall() {
+    P.screen = 'home'; P.callStart = 0;
+    engine.childCallDone(P.childAlert);
+    P.childAlert = null;
+    renderAll();
+  }
+  function hangup() {
+    if (P.screen === 'child') return endChildCall();
+    if (engine.live()) engine.endCall(); else io.end();
+  }
+  function submitTyped(text) {
+    text = String(text || '').trim();
+    if (!text) return;
+    if (P.screen === 'call' && engine.live()) {
+      if (P.awaiting) deliver([text]);
+      else { P.queued = text; if (P.tuneOn) stopTune(); interruptSpeech(); }   // cut the voice short and answer straight away
+    } else if (P.screen === 'home') startParentCall(text);
+    else flash('Answer the phone first (उठाइए).');
+  }
+
+  // ---------- drawing ----------
+  function renderPhone() {
+    const el = $('#screen');
+    const time = fmtTime(S.clock);
+    let body = '';
+    if (P.screen === 'home') {
+      body = `<div class="home">
+          <div class="bigtime">${esc(time.replace(/ (AM|PM)$/, ''))}<span>${S.clock % 1440 >= 720 ? 'PM' : 'AM'}</span></div>
+          <div class="hello">नमस्ते, ${esc(CONFIG.parent.hi)}</div>
+          ${P.banner ? `<div class="banner"><div class="b-hi">${esc(P.banner.hi)}</div><div class="b-en">${esc(P.banner.en)}</div></div>` : '<div class="banner empty"></div>'}
+          <button class="talk" data-act="talk" aria-label="Talk">${PHONE_SVG}</button>
+          <div class="talk-hi">बात कीजिए</div>
+          <div class="talk-en">Tap to talk to ${esc(CONFIG.appName)}, any time</div>
+          <button class="sos" data-act="sos" aria-label="SOS: call for help">SOS · मदद</button>
+        </div>`;
+    } else if (P.screen === 'ring') {
+      const child = P.ring && P.ring.who === 'child';
+      body = `<div class="ringing">
+          <div class="avatar ${child ? 'child' : ''}">${child ? esc(CONFIG.child.hi.charAt(0)) : HEART_SVG}</div>
+          <div class="caller">${child ? esc(CONFIG.child.hi) + ' <span>(' + (CONFIG.child.g === 'f' ? 'बेटी' : 'बेटा') + ')</span>' : esc(CONFIG.appName)}</div>
+          <div class="sub">फ़ोन आ रहा है…</div>
+          <div class="sub-en">${child ? esc(CONFIG.child.en) + ' is calling' : 'Incoming call'}</div>
+          <div class="ring-actions"><button class="big answer" data-act="answer">उठाइए</button><button class="big later" data-act="decline">बाद में</button></div>
+        </div>`;
+    } else if (P.screen === 'child') {
+      body = `<div class="incall">
+          <div class="call-top"><div class="who">${esc(CONFIG.child.hi)}</div><div class="timer" id="timer">00:00</div></div>
+          <div class="cap"><div class="cap-hi">${esc(CONFIG.child.hi)} से बात हो रही है…</div><div class="cap-en">${esc(CONFIG.child.en)} is talking with ${esc(CONFIG.parent.en)} (demo)</div></div>
+          <div class="spacer"></div>
+          <button class="hang" data-act="hangup" aria-label="End call">${HANG_SVG}</button>
+        </div>`;
+    } else {
+      let mic = '';
+      if (P.tuneOn) mic = '♪ भजन चल रहा है… <em>Playing a bhajan</em>';
+      else if (P.interim) mic = esc(P.interim);
+      else if (P.thinking) mic = '';
+      else if (P.aiListening) mic = 'सुन रही हूँ… बोलिए <em>Pause when you finish, or tap here</em>';
+      else if (P.listening) mic = 'सुन रही हूँ… <em>Listening. Tap here when done</em>';
+      else if (P.awaiting && (!SR || micBlocked)) mic = 'बोलने की जगह बटन दबाइए या ऊपर टाइप कीजिए <em>Tap a button or type above</em>';
+      const lines = engine.lines().slice(-10);
+      let lastAi = -1;
+      lines.forEach((l, i) => { if (l.who === 'ai') lastAi = i; });
+      const convo = lines.map((l, i) => (l.who === 'ai'
+        ? `<div class="b ai ${i === lastAi ? 'last' : ''}"><div class="b-hi">${esc(l.hi)}</div>${l.en ? `<div class="b-en">${esc(l.en)}</div>` : ''}</div>`
+        : `<div class="b me"><div class="b-hi">${esc(l.text)}</div></div>`)).join('');
+      body = `<div class="incall">
+          <div class="call-top"><div class="who">${esc(CONFIG.appName)}</div><div class="timer" id="timer">00:00</div></div>
+          <div class="convo" id="convo">${convo || '<div class="b ai"><div class="b-hi">…</div></div>'}${P.thinking ? '<div class="b ai thinking"><span></span><span></span><span></span></div>' : ''}</div>
+          <div class="mic ${P.listening && !P.thinking ? 'on' : ''}" ${P.listening ? 'data-act="done" title="Tap when you have finished speaking"' : ''}>${mic}</div>
+          ${P.aiListening ? '<div class="lvl"><span id="lvl"></span></div>' : ''}
+          <div class="answers n${P.buttons.length}">${P.buttons.map((b) => `<button class="ans" data-act="ans" data-v="${esc(b.value)}">${esc(b.label)}</button>`).join('')}</div>
+          <button class="hang" data-act="hangup" aria-label="End call" style="margin-top:10px">${HANG_SVG}</button>
+        </div>`;
+    }
+    const ov = P.overlay ? `<div class="overlay"><div class="ov-big">${esc(P.overlay.big)}</div><div class="ov-hi">${esc(P.overlay.hi)}</div><div class="ov-en">${esc(P.overlay.en)}</div></div>` : '';
+    el.innerHTML = `<div class="statusbar"><span>${esc(time)}</span><span>4G ▮▮▮</span></div>${body}${ov}`;
+    const cv = document.getElementById('convo');
+    if (cv) cv.scrollTop = cv.scrollHeight;
+    tickTimer();
+  }
+
+  function renderFamily() {
+    const el = $('#family');
+    const pe = esc(CONFIG.parent.en), he = CONFIG.parent.g === 'f' ? 'she' : 'he', his = CONFIG.parent.g === 'f' ? 'her' : 'his';
+    const open = S.alerts.filter((a) => a.status === 'open').sort((a, b) => (a.level === b.level ? b.id - a.id : (a.level === 'red' ? -1 : 1)));
+    const reqs = S.requests.filter((r) => r.status === 'pending');
+    const icon = { emergency: '🚨', crisis: '🆘', low: '💛', noanswer: '📵', med: '💊', unclear: '❓' };
+    const alertsHtml = open.map((a) => `<div class="alert ${a.level}">
+        <div class="a-head"><span>${icon[a.type] || '⚠️'}</span><span class="a-title">${esc(a.title)}</span><span class="a-time">${esc(fmtTime(a.at))}</span></div>
+        <div class="a-detail">${esc(a.detail)}</div>
+        <div class="a-actions"><button class="btn primary" data-act="callpapa" data-id="${a.id}">📞 Call ${pe}</button><button class="btn" data-act="handled" data-id="${a.id}">Mark handled</button></div>
+      </div>`).join('');
+    const reqHtml = reqs.map((r) => `<div class="alert blue">
+        <div class="a-head"><span>${r.type === 'doctor' ? '🩺' : '🛒'}</span><span class="a-title">${esc(r.title)}</span><span class="a-time">${esc(fmtTime(r.at))}</span></div>
+        <div class="a-detail">${esc(r.detail)}</div>
+        <div class="a-actions"><button class="btn primary blue" data-act="approve" data-id="${r.id}">${r.type === 'doctor' ? 'Approve and book' : 'Approve and pay'}</button><button class="btn" data-act="decline-req" data-id="${r.id}">Not now</button></div>
+      </div>`).join('');
+    const medRows = CONFIG.meds.map((m) => {
+      const st = S.meds[m.id] || { status: 'pending' };
+      const due = S.clock >= m.time ? 'Due now' : 'Due ' + fmtTime(m.time);
+      const chip = {
+        taken: ['ok', 'Taken ✓ ' + fmtTime(st.at)],
+        snoozed: ['wait', 'Reminder at ' + (S.snooze && S.snooze.id === m.id ? fmtTime(S.snooze.due) : 'later')],
+        missed: ['bad', 'Missed'],
+        out: ['bad', 'Ran out · refill asked'],
+        unclear: ['warn', 'Unclear, please call'],
+        pending: ['none', due],
+      }[st.status] || ['none', due];
+      return `<div class="med"><span class="m-time">${esc(fmtTime(m.time))}</span><span class="m-name">${esc(cap(m.en))}</span><span class="chip-s ${chip[0]}">${esc(chip[1])}</span></div>`;
+    }).join('');
+    const days = S.week.concat([{ d: 'Today', m: S.todayMood }]);
+    const face = { good: '🙂', ok: '😐', low: '🙁' };
+    const lowDays = days.filter((x) => x.m === 'low').length;
+    const first = S.lonely[0], last = S.lonely[S.lonely.length - 1];
+    const taken = CONFIG.meds.filter((m) => S.meds[m.id].status === 'taken').length;
+    el.innerHTML = `
+      <div class="fam-head">
+        <div><div class="fam-title">Family app</div><div class="fam-sub">${esc(CONFIG.child.en)} (${esc(CONFIG.child.relation)}, ${esc(CONFIG.child.city)}), looking out for ${pe}</div></div>
+        <div class="demo-clock">Demo time<br><b>${esc(fmtTime(S.clock))}</b></div>
+      </div>
+      ${open.length || reqs.length ? `<div class="stack">${alertsHtml}${reqHtml}</div>` : '<div class="calm">✓ All calm. No alerts right now.</div>'}
+      <div class="grid2">
+        <div class="card"><h3>Today's medicines</h3>${medRows}</div>
+        <div class="card"><h3>Mood this week</h3>
+          <div class="week">${days.map((x) => `<div class="day"><div class="dot ${x.m || 'none'}">${face[x.m] || '·'}</div><div class="d">${esc(x.d)}</div></div>`).join('')}</div>
+          <div class="note">${lowDays >= 2 ? `Low on ${lowDays} of the last ${days.length} days.` : 'Mostly steady this week.'} Mood comes from the daily chats; the words stay private.</div>
+        </div>
+      </div>
+      <div class="card"><h3>Is it working?</h3><div class="tiles">
+        <div class="tile"><div class="t-big">${first.score}${S.lonely.length > 1 ? ' → ' + last.score : ''}</div><div class="t-lbl">Loneliness score (3 to 9)</div><div class="t-sub">${S.lonely.length > 1 ? (last.score >= 6 ? 'Still lonely (6 or more)' : 'No longer lonely (under 6)') : 'Lonely when ' + he + ' joined. Checked monthly by voice.'}</div></div>
+        <div class="tile"><div class="t-big">${S.stats.parentCalls}</div><div class="t-lbl">Calls ${pe} made</div><div class="t-sub">This week, on ${his} own. Target: 3 or more</div></div>
+        <div class="tile"><div class="t-big">${S.stats.callbacks}/${S.stats.lowAlerts}</div><div class="t-lbl">Call-backs when low</div><div class="t-sub">Children who called within a day. Target: 8 in 10</div></div>
+        <div class="tile"><div class="t-big">${taken}/${CONFIG.meds.length}</div><div class="t-lbl">Medicines today</div><div class="t-sub">Confirmed by voice</div></div>
+      </div></div>
+      <div class="card"><h3>Activity</h3><ul class="feed">${S.feed.slice(0, 16).map((f) => `<li class="f-${esc(f.kind)}"><span class="f-time">${esc(fmtTime(f.at))}</span><span>${esc(f.text)}</span></li>`).join('')}</ul></div>
+      <p class="privacy">🔒 You see the alerts, requests, mood and scores that ${pe} agreed to share, never ${his} full conversations.</p>`;
+  }
+
+  function renderStatus() {
+    const m = $('#chip-mic'), v = $('#chip-voice'), a = $('#chip-ai');
+    if (!m || !v) return;
+    if (a) {
+      a.className = 'chip ' + (aiOn ? 'ok' : 'bad');
+      a.textContent = aiOn ? '🤖 AI conversation on' : '🤖 AI key not set: built-in replies';
+    }
+    m.className = 'chip ' + (SR && !micBlocked ? 'ok' : 'bad');
+    m.textContent = !SR ? '🎙 Voice input needs Chrome or Edge: type instead' : (micBlocked ? '🎙 ' + (micIssue || 'Microphone blocked') + ': type instead' : '🎙 Voice input ready (Hindi)');
+    v.className = 'chip ' + (hiVoice ? 'ok' : 'bad');
+    v.textContent = !synth ? '🔈 No speech output: captions only' : (hiVoice ? '🔈 Hindi voice: ' + hiVoice.name : '🔈 No Hindi voice found: captions only');
+    $('#btn-voice').textContent = S.voiceOn ? '🔊 Voice on' : '🔇 Voice off';
+    const bl = $('#btn-listen');
+    bl.hidden = !aiOn;
+    bl.textContent = S.aiListen !== false ? '🎧 AI listening: on' : '🎧 AI listening: off';
+    bl.title = 'On: Gemini hears the recording itself (best for accents). Off: the browser recogniser.';
+  }
+  function renderAll() { renderPhone(); renderFamily(); renderStatus(); save(); }
+  function tickTimer() {
+    const el = document.getElementById('timer');
+    if (!el || !P.callStart) return;
+    const s = Math.floor((Date.now() - P.callStart) / 1000);
+    el.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  }
+  setInterval(tickTimer, 1000);
+  function flash(msg) {
+    const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(flash.t); flash.t = setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  // ---------- events ----------
+  $('#screen').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const act = b.dataset.act;
+    if (act === 'talk') startParentCall();
+    else if (act === 'sos') startParentCall(null, { sos: true });
+    else if (act === 'done') finishListening();
+    else if (act === 'answer') answer();
+    else if (act === 'decline') declineRing();
+    else if (act === 'hangup') hangup();
+    else if (act === 'ans') submitTyped(b.dataset.v);
+  });
+  $('#family').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const id = Number(b.dataset.id);
+    if (b.dataset.act === 'callpapa') ringChild(id);
+    else if (b.dataset.act === 'handled') engine.handled(id);
+    else if (b.dataset.act === 'approve') engine.approve(id);
+    else if (b.dataset.act === 'decline-req') engine.decline(id);
+  });
+  $('#btn-med').addEventListener('click', () => {
+    if (P.screen !== 'home') return flash('Finish the current call first.');
+    const n = engine.nextMed();
+    if (!n) { renderAll(); return flash('All medicines are done for today.'); }
+    renderAll(); ringCare('med', n);
+  });
+  $('#btn-ff').addEventListener('click', () => {
+    if (P.screen !== 'home') return flash('Finish the current call first.');
+    const due = engine.advance(30);
+    renderAll();
+    if (due) setTimeout(() => ringCare(due.kind, due), 500);
+    else flash('Time moved forward 30 minutes. Nothing is due.');
+  });
+  $('#btn-scale').addEventListener('click', () => {
+    if (P.screen !== 'home') return flash('Finish the current call first.');
+    ringCare('scale', {});
+  });
+  $('#btn-voice').addEventListener('click', () => { S.voiceOn = !S.voiceOn; if (!S.voiceOn && synth) synth.cancel(); renderAll(); });
+  $('#btn-listen').addEventListener('click', () => { S.aiListen = S.aiListen === false; renderAll(); });
+  $('#btn-reset').addEventListener('click', () => {
+    clearTimeout(ringTimer); stopRingtone(); stopRec(); Mic.close(); stopTune(); if (synth) synth.cancel(); speakToken++;
+    S = freshState(new Date());
+    engine = createEngine(io, S);
+    Object.assign(P, { screen: 'home', ring: null, caption: null, heard: '', interim: '', awaiting: false, listening: false, buttons: [], banner: null, overlay: null, callStart: 0, queued: null, childAlert: null });
+    renderAll(); flash('Demo reset.');
+  });
+  $('#say-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const inp = $('#say-input'); const v = inp.value; inp.value = '';
+    submitTyped(v);
+  });
+  document.querySelectorAll('.try').forEach((b) => b.addEventListener('click', () => submitTyped(b.dataset.say)));
+
+  document.title = CONFIG.appName + ': a voice companion for India\'s elders';
+  $('#app-name').textContent = CONFIG.appName;
+  renderAll();
+  // Is the AI conversation available? (Needs the small server with a Gemini key; the page still works without it.)
+  if (location.protocol !== 'file:') {
+    fetch('api/health', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => { aiOn = !!(j && j.ai); renderStatus(); })
+      .catch(() => { aiOn = false; renderStatus(); });
+  }
+})();
+</script>
+</body>
+</html>

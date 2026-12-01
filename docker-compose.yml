@@ -1,0 +1,12 @@
+# Start everything with one command:   docker compose up
+# Then open http://localhost:3000
+# No keys needed: without a .env file the app runs its built-in conversation ("AI key not set").
+# For the full AI conversation, copy .env.example to .env and add your Gemini key.
+services:
+  app:
+    build: .
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - GEMINI_MODEL=${GEMINI_MODEL:-}
