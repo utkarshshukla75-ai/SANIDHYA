@@ -174,6 +174,8 @@ footer{padding:0 24px 28px;color:var(--muted);font-size:12.5px}
   <button class="btn" id="btn-ff">⏩ +30 min</button>
   <button class="btn" id="btn-scale">📋 Monthly check</button>
   <button class="btn" id="btn-voice">🔊 Voice on</button>
+  <select class="btn" id="voice-pick" title="Which Hindi voice speaks" hidden></select>
+  <select class="btn" id="speed-pick" title="How fast it speaks"><option value="0.9">🐢 Slower</option><option value="1">Normal speed</option><option value="1.1">🐇 Faster</option></select>
   <button class="btn" id="btn-listen" hidden>🎧 AI listening: on</button>
   <button class="btn" id="btn-reset">↺ Reset demo</button>
   <form class="say" id="say-form">
@@ -482,10 +484,10 @@ function createEngine(io, S) {
   function nextFollow() {
     const t = S.clock % 1440;
     const L = [];
-    if (t < 11 * 60) L.push(['नाश्ते में क्या खाया?', 'What did you have for breakfast?'], ['रात को नींद ठीक आई?', 'Did you sleep well last night?']);
-    else if (t < 16 * 60) L.push(['दोपहर के खाने में क्या बना?', 'What did you have for lunch?']);
-    else if (t < 20 * 60) L.push(['शाम की चाय हो गई?', 'Have you had your evening tea?'], [`आज टहलने ${g('गए थे', 'गई थीं')}?`, 'Did you go for a walk today?']);
-    else L.push(['रात का खाना हो गया?', 'Have you had dinner?']);
+    if (t < 11 * 60) L.push(['आज नाश्ते में क्या खाया?', 'What did you have for breakfast?'], ['रात को नींद ठीक से आई?', 'Did you sleep well last night?']);
+    else if (t < 16 * 60) L.push(['आज दोपहर के खाने में क्या बना था?', 'What did you have for lunch?']);
+    else if (t < 20 * 60) L.push(['शाम की चाय पी ली?', 'Have you had your evening tea?'], [`आज टहलने ${g('गए थे', 'गई थीं')}?`, 'Did you go for a walk today?']);
+    else L.push(['रात का खाना खा लिया?', 'Have you had dinner?']);
     L.push(['आज दिन में क्या-क्या किया?', 'What did you do today?'], [`आजकल टीवी पर क्या ${g('देखते', 'देखती')} हैं?`, 'What do you watch on TV these days?'], ['आज किसी से बात हुई?', 'Did you talk to anyone today?']);
     C.asked = C.asked || [];
     const f = L.find((x) => !C.asked.includes(x[0]));
@@ -516,19 +518,19 @@ function createEngine(io, S) {
         const q = memLine(m);
         return run(ask('chat', `${hello[0]} ${q[0]}`, `${hello[1]} ${q[1]}`, [], q));
       }
-      const q = [`बताइए, ${g('कैसे', 'कैसी')} हैं?`, 'How are you today?'];
+      const q = [`बताइए, आप ${g('कैसे', 'कैसी')} हैं?`, 'How are you today?'];
       return run(ask('chat', `${hello[0]} ${q[0]}`, `${hello[1]} ${q[1]}`, [], q));
     }
     if (kind === 'med') {
       const med = C.med;
       if (S.snooze && S.snooze.id === med.id) S.snooze = null;
-      const short = [`${med.hi} ले ली?`, `Have you taken your ${med.en}?`];
-      if (C.attempt > 1) return run(ask('med_ask', `${PH}, ${med.hi} का समय हो गया था। अब ले ली?`, `${PE}, it was time for your ${med.en}. Have you taken it now?`, YN, short));
+      const short = [`क्या आपने ${med.hi} ले ली है?`, `Have you taken your ${med.en}?`];
+      if (C.attempt > 1) return run(ask('med_ask', `${PH}, ${med.hi} का समय हो गया था। क्या अब आपने दवा ले ली है?`, `${PE}, it was time for your ${med.en}. Have you taken it now?`, YN, short));
       if (S.clock - med.time > 20) {      // calling late: don't say "it's 8 o'clock" at 9:30
         const at = med.when.replace(' के ', ' ') + ' बजे';
-        return run(ask('med_ask', `नमस्ते ${PH}! ${at} वाली ${med.hi} ले ली?`, `Namaste ${PE}! Have you taken your ${fmtTime(med.time)} ${med.en}?`, YN, short));
+        return run(ask('med_ask', `नमस्ते ${PH}! क्या आपने ${at} वाली ${med.hi} ले ली है?`, `Namaste ${PE}! Have you taken your ${fmtTime(med.time)} ${med.en}?`, YN, short));
       }
-      return run(ask('med_ask', `नमस्ते ${PH}! ${med.when} बज गए। ${med.hi} ले ली?`, `Namaste ${PE}! It's ${fmtTime(med.time)}. Have you taken your ${med.en}?`, YN, short));
+      return run(ask('med_ask', `नमस्ते ${PH}! ${med.when} बज गए हैं। क्या आपने अपनी ${med.hi} ले ली है?`, `Namaste ${PE}! It's ${fmtTime(med.time)}. Have you taken your ${med.en}?`, YN, short));
     }
     if (kind === 'scale') { C.answers = []; return run(scaleIntro()); }
     if (kind === 'emg_check') {
@@ -746,7 +748,7 @@ function createEngine(io, S) {
   }
   function offerDoctor(hr) {
     remember(hr); C.lastHealth = hr;
-    return ask('offer_doctor', `ओह, ${hr.hi}... अपना ध्यान रखिए। क्या डॉक्टर को दिखाने का इंतज़ाम कर दूँ?`, `Oh, ${hr.en}... please take care. Shall I arrange a doctor's visit?`, YN);
+    return ask('offer_doctor', `ओह, ${hr.hi}? अपना ध्यान रखिए। क्या मैं डॉक्टर को दिखाने का इंतज़ाम कर दूँ?`, `Oh, ${hr.en}? Please take care. Shall I arrange a doctor's visit?`, YN);
   }
   function problemStart() {
     C.chatted = true;
@@ -763,11 +765,11 @@ function createEngine(io, S) {
     if (!C) return;
     if (C.returnToMed && C.med && !['taken', 'missed', 'out'].includes(S.meds[C.med.id].status)) {
       C.returnToMed = false;
-      return ask('med_ask', `और हाँ, ${C.med.hi} ले ली?`, `And have you taken your ${C.med.en}?`, YN);
+      return ask('med_ask', `और हाँ, क्या आपने ${C.med.hi} ले ली है?`, `And have you taken your ${C.med.en}?`, YN);
     }
     const R = [['और बताइए, आज का दिन कैसा जा रहा है?', 'Tell me, how is your day going?'],
       [`और कोई बात, ${PH}? मैं सुन रही हूँ।`, `Anything else on your mind, ${PE}? I'm listening.`],
-      ['और बताइए, मन कैसा है आज?', 'Tell me, how are you feeling today?']];
+      ['और बताइए, आज और क्या-क्या हुआ?', 'Tell me, what else happened today?']];
     C.resumes = C.resumes || 0;
     const r = R[C.resumes++ % R.length];
     return ask('chat', r[0], r[1]);
@@ -784,7 +786,7 @@ function createEngine(io, S) {
       const o = otherIntent(T);
       if (o) { C.returnToMed = true; return o(); }
       if (String(raw || '').trim().split(/\s+/).length >= 3) {
-        return ask('med_ask', `अच्छा जी। और बताइए, ${C.med.hi} ले ली?`, `I see. And tell me, have you taken your ${C.med.en}?`, YN);
+        return ask('med_ask', `अच्छा जी। और बताइए, क्या आपने ${C.med.hi} ले ली है?`, `I see. And tell me, have you taken your ${C.med.en}?`, YN);
       }
       return medUnclear();
     },
@@ -848,7 +850,7 @@ function createEngine(io, S) {
       }
       else if (has(q, FAMILY)) { r = ['वाह! उनकी बातें सुनाइए, मुझे बहुत अच्छा लगता है।', 'How lovely! Tell me about them.']; follow = 'never'; }
       else if (has(q, NOSTALGIA)) { r = ['कितनी सुंदर याद है। उन दिनों की और बातें बताइए।', 'What a lovely memory. Tell me more about those days.']; follow = 'never'; }
-      else r = [['अच्छा... और बताइए।', 'I see... tell me more.'], [`मैं सुन रही हूँ, ${PH}।`, "I'm listening."], ['हम्म, फिर क्या हुआ?', 'Hmm, and then?']][rot++ % 3];
+      else r = [['अच्छा, और बताइए।', 'I see, tell me more.'], [`जी, मैं सुन रही हूँ, ${PH}।`, "Yes, I'm listening."], ['अच्छा जी, फिर क्या हुआ?', 'I see, and then?']][rot++ % 3];
       const f = follow === 'always' || (follow === 'sometimes' && C.turns % 2 === 1) ? nextFollow() : null;
       return ask('chat', r[0] + (f ? ' ' + f[0] : ''), r[1] + (f ? ' ' + f[1] : ''));
     },
@@ -990,14 +992,14 @@ function createEngine(io, S) {
     feed('ok', `${PE} took ${his} ${med.en}`);
     io.update();
     C.returnToMed = false; C.chatted = true;
-    if (!(await say(`बहुत बढ़िया! मैंने ${CHI} को बता दिया।`, `Wonderful! I've let ${CHE} know.`))) return;
+    if (!(await say(`बहुत बढ़िया, ${PH}! मैंने ${CHI} को भी बता दिया है।`, `Wonderful, ${PE}! I've let ${CHE} know too.`))) return;
     const m = !S.memAsked && S.memory.find((x) => x.obl);
     if (m) {
       S.memAsked = true; C.memRef = m;
       const q = memLine(m);
       return ask('chat', q[0], q[1]);
     }
-    if (S.clock % 1440 < 12 * 60) { C.asked = ['रात को नींद ठीक आई?']; return ask('chat', 'रात को नींद ठीक आई?', 'Did you sleep well last night?'); }
+    if (S.clock % 1440 < 12 * 60) { C.asked = ['रात को नींद ठीक से आई?']; return ask('chat', 'रात को नींद ठीक से आई?', 'Did you sleep well last night?'); }
     return ask('chat', 'आज का दिन कैसा रहा?', 'How was your day?');
   }
   async function medLater(q) {
@@ -1015,12 +1017,12 @@ function createEngine(io, S) {
     feed('info', `${PE} hasn't taken the ${med.en} yet. Reminder at ${fmtTime(S.snooze.due)}`);
     io.update();
     if (has(q, FORGOT)) return afterMed('कोई बात नहीं, ऐसा हो जाता है। अभी ले लीजिए, मैं आधे घंटे में फिर पूछूँगी।', "That's okay, it happens. Please take it now; I'll check again in half an hour.");
-    if (has(q, LATER)) return afterMed('ठीक है, थोड़ी देर में ले लीजिएगा। आधे घंटे में फिर याद दिला दूँगी।', "Okay, take it in a little while. I'll remind you again in half an hour.");
+    if (has(q, LATER)) return afterMed('ठीक है, थोड़ी देर में ले लीजिएगा। मैं आधे घंटे में फिर याद दिला दूँगी।', "Okay, take it in a little while. I'll remind you again in half an hour.");
     return ask('med_why', `कोई बात नहीं, ${PH}। दवा ख़त्म हो गई है, या बस याद नहीं रहा?`, `No problem, ${PE}. Has the medicine run out, or did it just slip your mind?`, [{ label: 'ख़त्म हो गई', value: 'दवा ख़त्म हो गई' }, { label: 'याद नहीं रहा', value: 'याद नहीं रहा' }]);
   }
   async function afterMed(hi, en) {
     if (!(await say(hi, en))) return;
-    return ask('chat', 'तब तक बताइए, आज मन कैसा है?', 'Meanwhile, tell me, how are you feeling today?');
+    return ask('chat', 'तब तक बताइए, आज आपका मन कैसा है?', 'Meanwhile, tell me, how are you feeling today?');
   }
   async function refill() {
     const med = C.med;
@@ -1256,11 +1258,31 @@ function createEngine(io, S) {
 
   // ---------- voice out (Hindi text to speech) ----------
   const synth = window.speechSynthesis || null;
-  let hiVoice = null;
+  let hiVoice = null, hiVoices = [];
+  // Browsers list several Hindi voices of very different quality. The old Windows ones (Kalpana, Hemant)
+  // sound slow and robotic; Edge's "Natural" voices and Chrome's "Google हिन्दी" sound fluent.
+  function voiceScore(v) {
+    const n = String(v.name || '').toLowerCase();
+    let sc = 0;
+    if (/natural|neural/.test(n)) sc += 50;                    // Edge: Microsoft Swara / Madhur (Natural)
+    if (/online/.test(n)) sc += 15;
+    if (/google/.test(n)) sc += 40;                            // Chrome: Google हिन्दी
+    if (/premium|enhanced/.test(n)) sc += 30;                  // Apple's better voices
+    if (/kalpana|hemant/.test(n)) sc -= 30;                    // old Windows voices
+    if (/swara|lekha|heera|female|kalpana/.test(n)) sc += 5;   // a woman's voice fits "मैं सुन रही हूँ"
+    if (v.localService === false) sc += 5;
+    return sc;
+  }
+  const shortName = (n) => String(n).replace(/^Microsoft\s+/i, '').replace(/\s*-\s*Hindi.*$/i, '').replace(/\bOnline\s*/i, '').trim();
   function pickVoice() {
     if (!synth) return;
-    const hi = (synth.getVoices() || []).filter((v) => /^hi([-_]|$)/i.test(v.lang));
-    hiVoice = hi.find((v) => /swara|kalpana|lekha|heera|female|google/i.test(v.name)) || hi[0] || null;
+    hiVoices = (synth.getVoices() || []).filter((v) => /^hi([-_]|$)/i.test(v.lang)).sort((a, b) => voiceScore(b) - voiceScore(a));
+    hiVoice = (S.voiceName && hiVoices.find((v) => v.name === S.voiceName)) || hiVoices[0] || null;
+    const sel = document.getElementById('voice-pick');
+    if (sel) {
+      sel.hidden = hiVoices.length < 2;
+      sel.innerHTML = hiVoices.map((v) => `<option value="${esc(v.name)}"${v === hiVoice ? ' selected' : ''}>🗣 ${esc(shortName(v.name))}</option>`).join('');
+    }
     renderStatus();
   }
   if (synth) { pickVoice(); synth.onvoiceschanged = pickVoice; }
@@ -1279,8 +1301,8 @@ function createEngine(io, S) {
       if (!useVoice) return;
       try {
         synth.cancel();
-        const u = new SpeechSynthesisUtterance(hi);
-        u.voice = hiVoice; u.lang = hiVoice.lang || 'hi-IN'; u.rate = 0.92; u.pitch = 1;
+        const u = new SpeechSynthesisUtterance(hi.replace(/\s*(\.\.\.|…)\s*/g, ', '));   // "..." makes the voice stall
+        u.voice = hiVoice; u.lang = hiVoice.lang || 'hi-IN'; u.rate = Number(S.voiceRate) || 1; u.pitch = 1;
         u.onend = finish; u.onerror = finish;
         window.__sannidhyaUtterance = u;          // keeps Chrome from dropping the 'end' event
         setTimeout(() => { if (my === speakToken) synth.speak(u); else finish(); }, 60);
@@ -1885,10 +1907,15 @@ function createEngine(io, S) {
     ringCare('scale', {});
   });
   $('#btn-voice').addEventListener('click', () => { S.voiceOn = !S.voiceOn; if (!S.voiceOn && synth) synth.cancel(); renderAll(); });
+  const trySample = () => { if (!engine.live() && P.screen === 'home' && S.voiceOn) speak(`नमस्ते ${CONFIG.parent.hi}! क्या आपने अपनी बीपी की दवा ले ली है?`, 'Namaste! Have you taken your BP tablet?'); };
+  $('#voice-pick').addEventListener('change', (e) => { S.voiceName = e.target.value; pickVoice(); save(); trySample(); });
+  $('#speed-pick').value = String(Number(S.voiceRate) || 1);
+  $('#speed-pick').addEventListener('change', (e) => { S.voiceRate = Number(e.target.value) || 1; save(); trySample(); });
   $('#btn-listen').addEventListener('click', () => { S.aiListen = S.aiListen === false; renderAll(); });
   $('#btn-reset').addEventListener('click', () => {
     clearTimeout(ringTimer); stopRingtone(); stopRec(); Mic.close(); stopTune(); if (synth) synth.cancel(); speakToken++;
-    S = freshState(new Date());
+    const keep = { voiceName: S.voiceName, voiceRate: S.voiceRate };
+    S = Object.assign(freshState(new Date()), keep);
     engine = createEngine(io, S);
     Object.assign(P, { screen: 'home', ring: null, caption: null, heard: '', interim: '', awaiting: false, listening: false, buttons: [], banner: null, overlay: null, callStart: 0, queued: null, childAlert: null });
     renderAll(); flash('Demo reset.');
